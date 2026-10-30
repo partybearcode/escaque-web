@@ -72,7 +72,7 @@ export function Header() {
               <ButtonLink to="/login" variant="secundario" pequeno>
                 Iniciar sesión
               </ButtonLink>
-              <ButtonLink to="/registro" pequeno>
+              <ButtonLink to="/registro" pequeno className={styles.soloAncho}>
                 Crear cuenta
               </ButtonLink>
             </div>

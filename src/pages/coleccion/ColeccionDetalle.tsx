@@ -8,7 +8,7 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { buscarColeccion, nombreTema } from '@/data/colecciones';
 import { DIFICULTADES } from '@/data/dificultades';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { clavePuzzle, leerProgreso } from '@/utils/progreso';
+import { clavePuzzle, leerProgreso, progresoColeccion } from '@/utils/progreso';
 import styles from './ColeccionDetalle.module.css';
 
 export function ColeccionDetalle() {
@@ -34,8 +34,7 @@ export function ColeccionDetalle() {
   const nivel = DIFICULTADES[coleccion.dificultad];
   const { resueltos } = leerProgreso();
   const estaResuelto = (numero: number) => resueltos.includes(clavePuzzle(coleccion.id, numero));
-  const hechos = coleccion.puzzles.filter((_, i) => estaResuelto(i + 1)).length;
-  const total = coleccion.puzzles.length;
+  const { hechos, total, porcentaje } = progresoColeccion(coleccion);
   const siguiente = coleccion.puzzles.findIndex((_, i) => !estaResuelto(i + 1)) + 1 || 1;
 
   return (
@@ -61,7 +60,7 @@ export function ColeccionDetalle() {
             {coleccion.numPuzzles} puzzles en la colección completa. En esta versión puedes resolver los {total} primeros.
           </p>
           <div className={styles.progreso}>
-            <BarraProgreso valor={Math.round((hechos / total) * 100)} etiqueta="Puzzles resueltos" />
+            <BarraProgreso valor={porcentaje} etiqueta="Puzzles resueltos" />
             <span>
               {hechos} de {total} resueltos
             </span>

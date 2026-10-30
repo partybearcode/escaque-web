@@ -159,7 +159,7 @@
 
 @media (max-width: 760px) {
   .migas {
-    margin-bottom: var(--space-3);
+    display: none;
   }
 
   .cabecera {

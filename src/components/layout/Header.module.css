@@ -133,26 +133,27 @@
 }
 
 @media (max-width: 1023px) {
+  .barra {
+    gap: var(--space-3);
+  }
+
+  .enlace {
+    padding: 0 var(--space-2);
+  }
+
   .datos {
     display: none;
   }
 }
 
-@media (max-width: 760px) {
-  .barra {
-    padding: 0 var(--space-4);
-  }
-
-  .enlaces {
+@media (max-width: 900px) {
+  .cuenta .soloAncho {
     display: none;
   }
+}
 
-  .acciones {
-    margin-left: auto;
-  }
-
-  .cuenta,
-  .usuario {
+@media (max-width: 760px) {
+  .cabecera {
     display: none;
   }
 }

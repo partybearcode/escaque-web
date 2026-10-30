@@ -6,3 +6,21 @@
   padding: 0;
   list-style: none;
 }
+
+.cuatro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .cuatro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rejilla,
+  .cuatro {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}

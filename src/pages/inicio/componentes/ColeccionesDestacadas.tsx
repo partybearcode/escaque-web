@@ -18,7 +18,7 @@ export function ColeccionesDestacadas() {
           Ver todas
         </Link>
       </div>
-      <ul className={rejilla.rejilla}>
+      <ul className={`${rejilla.rejilla} ${rejilla.cuatro}`}>
         {colecciones.map((coleccion) => (
           <li key={coleccion.id}>
             <ColeccionCard coleccion={coleccion} />
