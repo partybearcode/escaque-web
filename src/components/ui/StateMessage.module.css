@@ -1,0 +1,28 @@
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-surface-high);
+  color: var(--color-text-muted);
+}
+
+.titulo {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.texto {
+  max-width: 46ch;
+  color: var(--color-text-muted);
+}
