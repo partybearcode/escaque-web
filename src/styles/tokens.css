@@ -1,0 +1,74 @@
+:root {
+  --color-bg: #f7f4ec;
+  --color-surface: #ffffff;
+  --color-surface-high: #efeadf;
+  --color-divider: #ddd5c4;
+  --color-text: #13261f;
+  --color-text-muted: #4d5c55;
+  --color-primary: #1f7a55;
+  --color-primary-hover: #1a6848;
+  --color-primary-soft: #dceee5;
+  --color-primary-text: #1f7a55;
+  --color-on-primary: #ffffff;
+  --color-gold: #8a6100;
+  --color-gold-soft: #f7eccd;
+  --color-success: #1b6e45;
+  --color-success-soft: #ddefe4;
+  --color-error: #b3261e;
+  --color-error-soft: #fbe4e1;
+  --color-warning: #8f5300;
+  --color-warning-soft: #fbecd6;
+  --color-info: #2a64a6;
+  --color-info-soft: #e2ecf7;
+  --color-board-light: #ede6d3;
+  --color-board-dark: #4c9b78;
+  --color-board-highlight: #e3b341;
+  --color-focus: #2a64a6;
+
+  --font-title: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-full: 999px;
+
+  --shadow-card: 0 1px 2px rgb(19 38 31 / 6%), 0 4px 12px rgb(19 38 31 / 6%);
+  --content-width: 1328px;
+  --header-height: 64px;
+  --tap-size: 44px;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0d1f19;
+  --color-surface: #163027;
+  --color-surface-high: #1e3d32;
+  --color-divider: #2a4a3e;
+  --color-text: #ede6d3;
+  --color-text-muted: #a9b5ad;
+  --color-primary: #2a845f;
+  --color-primary-hover: #31976d;
+  --color-primary-soft: #1e4c3b;
+  --color-primary-text: #5bc48e;
+  --color-gold: #e3b341;
+  --color-gold-soft: #2f371f;
+  --color-success: #5bc48e;
+  --color-success-soft: #1a392c;
+  --color-error: #f07a68;
+  --color-error-soft: #302921;
+  --color-warning: #f0a23b;
+  --color-warning-soft: #302921;
+  --color-info: #6fa8dc;
+  --color-info-soft: #1d3538;
+  --color-focus: #6fa8dc;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
+}
