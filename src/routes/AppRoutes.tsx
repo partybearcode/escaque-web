@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Ayuda } from '@/pages/ayuda/Ayuda';
 import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
+import { ColeccionDetalle } from '@/pages/coleccion/ColeccionDetalle';
 import { Explorar } from '@/pages/explorar/Explorar';
 import { Inicio } from '@/pages/inicio/Inicio';
 import { Login } from '@/pages/login/Login';
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="inicio" element={<Inicio />} />
         <Route path="explorar" element={<Explorar />} />
+        <Route path="coleccion/:id" element={<ColeccionDetalle />} />
         <Route path="puzzle/:coleccionId/:numero" element={<PuzzlePagina />} />
         <Route path="ayuda" element={<Ayuda />} />
         <Route element={<RutaInvitado />}>
