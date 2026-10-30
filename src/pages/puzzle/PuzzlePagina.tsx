@@ -30,6 +30,7 @@ export function PuzzlePagina() {
       <StateMessage
         icono="search"
         titulo="No encontramos ese puzzle"
+        nivelTitulo={1}
         accion={
           <ButtonLink to="/explorar" icon="back">
             Volver a explorar

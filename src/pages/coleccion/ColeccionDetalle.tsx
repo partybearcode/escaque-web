@@ -21,6 +21,7 @@ export function ColeccionDetalle() {
       <StateMessage
         icono="search"
         titulo="No encontramos esa colección"
+        nivelTitulo={1}
         accion={
           <ButtonLink to="/explorar" icon="back">
             Volver a explorar
