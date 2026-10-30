@@ -1,0 +1,105 @@
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tarjeta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(19 38 31 / 12%);
+}
+
+.tarjeta:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.portada {
+  display: grid;
+  place-items: center;
+  height: 168px;
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-surface-high));
+  color: var(--color-text-muted);
+}
+
+.imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  padding: var(--space-4);
+}
+
+.insignias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.enlace {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.enlace:focus-visible {
+  outline: none;
+}
+
+.descripcion {
+  margin: 0;
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.dato {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.porcentaje {
+  color: var(--color-gold);
+  font-weight: 700;
+}
+
+.resumenMovil,
+.estadoMovil,
+.flecha {
+  display: none;
+}

@@ -1,0 +1,94 @@
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.saludo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.titulo {
+  margin: 0;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.datos div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.datos div + div {
+  border-left: 1px solid var(--color-divider);
+}
+
+.datos dt {
+  order: 2;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.datos dd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.datos svg {
+  transition: transform 0.3s;
+}
+
+.datos div:hover svg {
+  transform: scale(1.2) rotate(-8deg);
+}
+
+.racha {
+  color: #d9622b;
+}
+
+.rating {
+  color: var(--color-gold);
+}
+
+.resueltos {
+  color: var(--color-primary-text);
+}
+
+.datos .sinDato {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.aviso {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 420px) {
+  .datos dd {
+    font-size: 1.1rem;
+  }
+}
