@@ -1,0 +1,82 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+  padding: 0 var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primario {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.secundario {
+  background: var(--color-surface);
+  border-color: var(--color-primary-text);
+  color: var(--color-primary-text);
+}
+
+.secundario:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.fantasma {
+  background: transparent;
+  color: var(--color-primary-text);
+  padding: 0 var(--space-3);
+}
+
+.fantasma:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.peligro {
+  background: var(--color-error);
+  color: #fff;
+}
+
+:global([data-theme='dark']) .peligro {
+  background: #c8442f;
+}
+
+.peligro:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.bloque {
+  width: 100%;
+}
+
+.pequeno {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font-size: 0.875rem;
+}

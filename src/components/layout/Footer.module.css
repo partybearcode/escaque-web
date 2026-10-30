@@ -1,0 +1,41 @@
+.pie {
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enlaces a {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  min-height: var(--tap-size);
+  color: var(--color-text-muted);
+}

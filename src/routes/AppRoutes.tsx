@@ -1,0 +1,38 @@
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from '@/components/layout/Layout';
+import { Ajustes } from '@/pages/ajustes/Ajustes';
+import { Ayuda } from '@/pages/ayuda/Ayuda';
+import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
+import { ColeccionDetalle } from '@/pages/coleccion/ColeccionDetalle';
+import { Explorar } from '@/pages/explorar/Explorar';
+import { Inicio } from '@/pages/inicio/Inicio';
+import { Login } from '@/pages/login/Login';
+import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
+import { Perfil } from '@/pages/perfil/Perfil';
+import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
+import { Registro } from '@/pages/registro/Registro';
+import { RutaInvitado, RutaPrivada } from './RutaPrivada';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route index element={<Bienvenida />} />
+      <Route element={<Layout />}>
+        <Route path="inicio" element={<Inicio />} />
+        <Route path="explorar" element={<Explorar />} />
+        <Route path="coleccion/:id" element={<ColeccionDetalle />} />
+        <Route path="puzzle/:coleccionId/:numero" element={<PuzzlePagina />} />
+        <Route path="ayuda" element={<Ayuda />} />
+        <Route path="ajustes" element={<Ajustes />} />
+        <Route element={<RutaInvitado />}>
+          <Route path="login" element={<Login />} />
+          <Route path="registro" element={<Registro />} />
+        </Route>
+        <Route element={<RutaPrivada />}>
+          <Route path="perfil" element={<Perfil />} />
+        </Route>
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
+    </Routes>
+  );
+}

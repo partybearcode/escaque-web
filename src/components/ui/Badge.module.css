@@ -1,0 +1,30 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.verde {
+  background: var(--color-primary-soft);
+  color: var(--color-success);
+}
+
+.dorado {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+}
+
+.azul {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.gris {
+  background: var(--color-surface-high);
+  color: var(--color-text-muted);
+}

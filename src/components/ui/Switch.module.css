@@ -1,0 +1,75 @@
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.fila:last-child {
+  border-bottom: 0;
+}
+
+.icono {
+  flex: none;
+  color: var(--color-text);
+}
+
+.textos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.etiqueta {
+  font-weight: 600;
+}
+
+.descripcion {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--color-text-muted);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-high);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.interruptor::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.bola {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.15s;
+}
+
+.activado {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.activado .bola {
+  transform: translateX(20px);
+  background: #fff;
+}

@@ -1,0 +1,62 @@
+.zona {
+  position: fixed;
+  z-index: 50;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(440px, calc(100% - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-m);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  animation: entrar 0.2s ease-out;
+}
+
+.exito {
+  background: #1b6e45;
+}
+
+.error {
+  background: #b3261e;
+}
+
+.info {
+  background: #2a64a6;
+}
+
+.mensaje {
+  flex: 1;
+  font-weight: 600;
+}
+
+.cerrar {
+  width: var(--tap-size);
+  height: var(--tap-size);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cerrar:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

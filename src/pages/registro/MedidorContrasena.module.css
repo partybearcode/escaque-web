@@ -1,0 +1,40 @@
+.medidor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.barras {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.barra {
+  height: 4px;
+  transition: background-color 0.3s;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-high);
+}
+
+.nivel1 {
+  background: var(--color-error);
+}
+
+.nivel2 {
+  background: var(--color-warning);
+}
+
+.nivel3,
+.nivel4 {
+  background: var(--color-success);
+}
+
+.texto {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
