@@ -1,12 +1,24 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { ButtonLink } from '@/components/ui/Button';
+import { StateMessage } from '@/components/ui/StateMessage';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export function NoEncontrada() {
   const { pathname } = useLocation();
+  useDocumentTitle('Página no encontrada');
   return (
-    <section>
-      <h1>Esta casilla está vacía</h1>
-      <p>No existe ninguna página en {pathname} (error 404).</p>
-      <Link to="/inicio">Volver al inicio</Link>
-    </section>
+    <StateMessage
+      icono="help"
+      titulo="Esta casilla está vacía"
+      accion={
+        <ButtonLink to="/inicio" icon="back">
+          Volver al inicio
+        </ButtonLink>
+      }
+    >
+      <p>
+        No existe ninguna página en <strong>{pathname}</strong> (error 404). Puede que el enlace esté mal escrito o que la página se haya movido.
+      </p>
+    </StateMessage>
   );
 }

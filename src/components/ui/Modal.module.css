@@ -1,0 +1,61 @@
+.dialogo {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 30%);
+}
+
+.dialogo[open] {
+  animation: abrir 0.25s ease-out;
+}
+
+.dialogo::backdrop {
+  background: rgb(13 31 25 / 55%);
+  animation: oscurecer 0.25s ease-out;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.titulo {
+  font-size: 1.3rem;
+}
+
+.cerrar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.cerrar:hover {
+  background: var(--color-surface-high);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes oscurecer {
+  from {
+    opacity: 0;
+  }
+}
