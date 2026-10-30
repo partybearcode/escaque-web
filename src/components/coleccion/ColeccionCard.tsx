@@ -6,20 +6,20 @@ import { Icon } from '@/components/ui/Icon';
 import { DIFICULTADES } from '@/data/dificultades';
 import { nombreTema } from '@/data/colecciones';
 import type { Coleccion } from '@/types';
-import { clavePuzzle, leerProgreso } from '@/utils/progreso';
+import { progresoColeccion } from '@/utils/progreso';
 import styles from './ColeccionCard.module.css';
 
 export function ColeccionCard({ coleccion }: { coleccion: Coleccion }) {
   const { id, nombre, descripcion, puzzles, numPuzzles, dificultad, tema } = coleccion;
   const nivel = DIFICULTADES[dificultad];
-  const { resueltos } = leerProgreso();
-  const hechos = puzzles.filter((_, i) => resueltos.includes(clavePuzzle(id, i + 1))).length;
-  const porcentaje = Math.round((hechos / puzzles.length) * 100);
+  const { porcentaje } = progresoColeccion(coleccion);
 
   return (
     <article className={styles.tarjeta}>
       <div className={styles.portada}>
-        <MiniTablero fen={puzzles[0].fen} ancho={136} />
+        <div className={styles.tablero}>
+          <MiniTablero fen={puzzles[0].fen} />
+        </div>
       </div>
       <div className={styles.cuerpo}>
         <div className={styles.insignias}>

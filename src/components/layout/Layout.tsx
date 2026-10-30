@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { BarraApp } from './BarraApp';
 import { BarraInferior } from './BarraInferior';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Footer } from './Footer';
@@ -14,6 +15,7 @@ export function Layout() {
   return (
     <div className={styles.app}>
       <Header />
+      <BarraApp />
       {!enLinea && (
         <div className={styles.sinConexion} role="status">
           <Icon name="wifiOff" size={18} />

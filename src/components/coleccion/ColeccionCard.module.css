@@ -28,10 +28,8 @@
   color: var(--color-text-muted);
 }
 
-.imagen {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.tablero {
+  width: 136px;
 }
 
 .cuerpo {
@@ -102,4 +100,63 @@
 .estadoMovil,
 .flecha {
   display: none;
+}
+
+@media (max-width: 560px) {
+  .tarjeta {
+    flex-direction: row;
+    align-items: center;
+    box-shadow: none;
+  }
+
+  .portada {
+    height: auto;
+    margin: var(--space-3);
+    padding: var(--space-1);
+    border-radius: var(--radius-m);
+  }
+
+  .tablero {
+    width: 64px;
+  }
+
+  .cuerpo {
+    gap: 2px;
+    padding: var(--space-3) 0;
+    min-width: 0;
+  }
+
+  .titulo {
+    font-size: 1rem;
+  }
+
+  .insignias,
+  .descripcion,
+  .meta,
+  .cuerpo > [role='progressbar'] {
+    display: none;
+  }
+
+  .resumenMovil {
+    display: block;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .estadoMovil {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-primary-text);
+  }
+
+  .flecha {
+    display: block;
+    flex: none;
+    margin: 0 var(--space-3);
+    color: var(--color-text-muted);
+  }
 }
