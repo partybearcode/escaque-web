@@ -10,6 +10,7 @@ export function NoEncontrada() {
     <StateMessage
       icono="help"
       titulo="Esta casilla está vacía"
+      nivelTitulo={1}
       accion={
         <ButtonLink to="/inicio" icon="back">
           Volver al inicio

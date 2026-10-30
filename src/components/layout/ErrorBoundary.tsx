@@ -27,6 +27,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       <StateMessage
         icono="alert"
         titulo="Algo ha fallado"
+        nivelTitulo={1}
         accion={
           <a href="/inicio" className={`${styles.button} ${styles.primario}`}>
             Volver al inicio

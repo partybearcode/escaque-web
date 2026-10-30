@@ -7,15 +7,17 @@ interface StateMessageProps {
   titulo: string;
   children?: ReactNode;
   accion?: ReactNode;
+  nivelTitulo?: 1 | 2;
 }
 
-export function StateMessage({ icono, titulo, children, accion }: StateMessageProps) {
+export function StateMessage({ icono, titulo, children, accion, nivelTitulo = 2 }: StateMessageProps) {
+  const Titulo = nivelTitulo === 1 ? 'h1' : 'h2';
   return (
     <div className={styles.estado}>
       <span className={styles.icono}>
         <Icon name={icono} size={32} />
       </span>
-      <h2 className={styles.titulo}>{titulo}</h2>
+      <Titulo className={styles.titulo}>{titulo}</Titulo>
       {children && <div className={styles.texto}>{children}</div>}
       {accion}
     </div>

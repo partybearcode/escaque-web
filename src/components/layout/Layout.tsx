@@ -14,6 +14,9 @@ export function Layout() {
 
   return (
     <div className={styles.app}>
+      <a href="#contenido" className={styles.saltar}>
+        Saltar al contenido
+      </a>
       <Header />
       <BarraApp />
       {!enLinea && (

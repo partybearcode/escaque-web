@@ -99,7 +99,10 @@ export function Explorar() {
           )}
         </aside>
 
-        <section className={styles.resultados} aria-label="Resultados">
+        <section aria-labelledby="titulo-resultados">
+          <h2 id="titulo-resultados" className="visually-hidden">
+            Resultados
+          </h2>
           <div className={styles.resumen} aria-live="polite">
             <span>
               {resultado.length} {resultado.length === 1 ? 'colección' : 'colecciones'}
