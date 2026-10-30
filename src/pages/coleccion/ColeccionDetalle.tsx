@@ -8,6 +8,7 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { buscarColeccion, nombreTema } from '@/data/colecciones';
 import { DIFICULTADES } from '@/data/dificultades';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { textoTurno, turnoDe } from '@/utils/ajedrez';
 import { clavePuzzle, leerProgreso, progresoColeccion } from '@/utils/progreso';
 import styles from './ColeccionDetalle.module.css';
 
@@ -84,7 +85,7 @@ export function ColeccionDetalle() {
                   Puzzle {numero}
                 </Link>
                 <span>
-                  {nombreTema(coleccion.tema)}. {puzzle.fen.split(' ')[1] === 'b' ? 'Juegan negras' : 'Juegan blancas'}
+                  {nombreTema(coleccion.tema)}. {textoTurno(turnoDe(puzzle.fen))}
                 </span>
               </div>
               {estaResuelto(numero) ? (

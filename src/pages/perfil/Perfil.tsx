@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -49,9 +50,7 @@ export function Perfil() {
   return (
     <>
       <section className={styles.cabecera} aria-labelledby="titulo-perfil">
-        <span className={styles.avatar} aria-hidden="true">
-          {usuario.nombreUsuario.slice(0, 2).toUpperCase()}
-        </span>
+        <Avatar nombre={usuario.nombreUsuario} grande />
         <div className={styles.identidad}>
           <div className={styles.nombre}>
             <h1 id="titulo-perfil">{usuario.nombreUsuario}</h1>

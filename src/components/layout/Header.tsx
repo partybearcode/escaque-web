@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { Avatar } from '@/components/ui/Avatar';
 import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
@@ -62,9 +63,7 @@ export function Header() {
           </NavLink>
           {usuario ? (
             <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
-              <span className={styles.avatar} aria-hidden="true">
-                {usuario.nombreUsuario.slice(0, 2).toUpperCase()}
-              </span>
+              <Avatar nombre={usuario.nombreUsuario} />
               <span>{usuario.nombreUsuario}</span>
             </NavLink>
           ) : (

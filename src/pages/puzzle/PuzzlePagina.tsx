@@ -8,6 +8,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { StateMessage } from '@/components/ui/StateMessage';
 import { buscarColeccion } from '@/data/colecciones';
+import { useAtajos } from '@/hooks/useAtajos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePuzzle } from '@/hooks/usePuzzle';
 import type { Coleccion } from '@/types';
@@ -58,30 +59,11 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
     if (juego.estado === 'resuelto') marcarResuelto(coleccion.id, numero);
   }, [juego.estado, coleccion.id, numero]);
 
-  useEffect(() => {
-    function alPulsarTecla(evento: KeyboardEvent) {
-      if (evento.target instanceof HTMLInputElement || evento.target instanceof HTMLTextAreaElement) return;
-      const tecla = evento.key.toLowerCase();
-      if (tecla === 'h') juego.pedirPista();
-      if (tecla === 'u') juego.deshacer();
-      if (tecla === 'n' && siguiente) navigate(siguiente);
-    }
-    window.addEventListener('keydown', alPulsarTecla);
-    return () => window.removeEventListener('keydown', alPulsarTecla);
-  }, [juego, siguiente, navigate]);
-
-  const casillas: Record<string, CSSProperties> = {};
-  if (juego.ultima) {
-    casillas[juego.ultima.from] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
-    casillas[juego.ultima.to] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
-  }
-  if (juego.casillaPista) casillas[juego.casillaPista] = { backgroundColor: COLORES_TABLERO.pista };
-  if (seleccion) {
-    casillas[seleccion] = { backgroundColor: COLORES_TABLERO.pista };
-    destinosLegales(juego.posicion, seleccion).forEach((casilla) => {
-      casillas[casilla] = { background: COLORES_TABLERO.punto };
-    });
-  }
+  useAtajos({
+    h: juego.pedirPista,
+    u: juego.deshacer,
+    n: () => siguiente && navigate(siguiente),
+  });
 
   function jugar(desde: Square, hasta: Square): boolean {
     setSeleccion(null);
@@ -130,7 +112,7 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
               onSquareClick={alPulsarCasilla}
               customLightSquareStyle={COLORES_TABLERO.claras}
               customDarkSquareStyle={COLORES_TABLERO.oscuras}
-              customSquareStyles={casillas}
+              customSquareStyles={estilosCasillas(juego, seleccion)}
               customBoardStyle={{ borderRadius: '8px', boxShadow: '0 8px 24px rgb(0 0 0 / 18%)' }}
               animationDuration={200}
             />
@@ -144,4 +126,20 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
       </div>
     </div>
   );
+}
+
+function estilosCasillas(juego: ReturnType<typeof usePuzzle>, seleccion: Square | null): Record<string, CSSProperties> {
+  const casillas: Record<string, CSSProperties> = {};
+  if (juego.ultima) {
+    casillas[juego.ultima.from] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
+    casillas[juego.ultima.to] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
+  }
+  if (juego.casillaPista) casillas[juego.casillaPista] = { backgroundColor: COLORES_TABLERO.pista };
+  if (seleccion) {
+    casillas[seleccion] = { backgroundColor: COLORES_TABLERO.pista };
+    destinosLegales(juego.posicion, seleccion).forEach((casilla) => {
+      casillas[casilla] = { background: COLORES_TABLERO.punto };
+    });
+  }
+  return casillas;
 }
