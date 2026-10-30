@@ -9,6 +9,7 @@ import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
 import { Perfil } from '@/pages/perfil/Perfil';
 import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
 import { Registro } from '@/pages/registro/Registro';
+import { RutaInvitado, RutaPrivada } from './RutaPrivada';
 
 export function AppRoutes() {
   return (
@@ -19,9 +20,13 @@ export function AppRoutes() {
         <Route path="explorar" element={<Explorar />} />
         <Route path="puzzle/:coleccionId/:numero" element={<PuzzlePagina />} />
         <Route path="ayuda" element={<Ayuda />} />
-        <Route path="login" element={<Login />} />
-        <Route path="registro" element={<Registro />} />
-        <Route path="perfil" element={<Perfil />} />
+        <Route element={<RutaInvitado />}>
+          <Route path="login" element={<Login />} />
+          <Route path="registro" element={<Registro />} />
+        </Route>
+        <Route element={<RutaPrivada />}>
+          <Route path="perfil" element={<Perfil />} />
+        </Route>
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>

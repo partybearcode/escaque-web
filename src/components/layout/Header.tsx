@@ -1,19 +1,24 @@
 import { Link, NavLink } from 'react-router-dom';
+import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { useAuth } from '@/context/AuthContext';
 import { useAjustes } from '@/context/AjustesContext';
+import { DIFICULTADES } from '@/data/dificultades';
 import { Logo } from './Logo';
 import styles from './Header.module.css';
-
-const ENLACES = [
-  { to: '/inicio', texto: 'Inicio' },
-  { to: '/explorar', texto: 'Explorar' },
-  { to: '/ayuda', texto: 'Ayuda' },
-];
 
 const claseEnlace = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.enlace} ${styles.activo}` : styles.enlace);
 
 export function Header() {
+  const { usuario } = useAuth();
   const { ajustes, alternarModoOscuro } = useAjustes();
+
+  const enlaces = [
+    { to: '/inicio', texto: 'Inicio' },
+    { to: '/explorar', texto: 'Explorar' },
+    ...(usuario ? [{ to: '/perfil', texto: 'Perfil' }] : []),
+    { to: '/ayuda', texto: 'Ayuda' },
+  ];
 
   return (
     <header className={styles.cabecera}>
@@ -23,7 +28,7 @@ export function Header() {
         </Link>
 
         <ul className={styles.enlaces}>
-          {ENLACES.map(({ to, texto }) => (
+          {enlaces.map(({ to, texto }) => (
             <li key={to}>
               <NavLink to={to} className={claseEnlace}>
                 {texto}
@@ -33,6 +38,16 @@ export function Header() {
         </ul>
 
         <div className={styles.acciones}>
+          {usuario && (
+            <div className={styles.datos}>
+              <span className={styles.racha} title="Racha de días seguidos">
+                <Icon name="fire" size={18} /> {usuario.racha} días
+              </span>
+              <span className={styles.nivel}>
+                <Icon name="star" size={16} /> Nivel {DIFICULTADES[usuario.nivelElegido].nombre.toLowerCase()}
+              </span>
+            </div>
+          )}
           <button
             type="button"
             className={styles.botonIcono}
@@ -42,6 +57,26 @@ export function Header() {
           >
             <Icon name={ajustes.modoOscuro ? 'sun' : 'moon'} />
           </button>
+          <NavLink to="/ajustes" className={styles.botonIcono} aria-label="Ajustes de accesibilidad" title="Ajustes">
+            <Icon name="settings" />
+          </NavLink>
+          {usuario ? (
+            <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
+              <span className={styles.avatar} aria-hidden="true">
+                {usuario.nombreUsuario.slice(0, 2).toUpperCase()}
+              </span>
+              <span>{usuario.nombreUsuario}</span>
+            </NavLink>
+          ) : (
+            <div className={styles.cuenta}>
+              <ButtonLink to="/login" variant="secundario" pequeno>
+                Iniciar sesión
+              </ButtonLink>
+              <ButtonLink to="/registro" pequeno>
+                Crear cuenta
+              </ButtonLink>
+            </div>
+          )}
         </div>
       </nav>
     </header>
