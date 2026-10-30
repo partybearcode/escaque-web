@@ -3,8 +3,9 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { nombreTema } from '@/data/colecciones';
 import { DIFICULTADES } from '@/data/dificultades';
-import type { usePuzzle } from '@/hooks/usePuzzle';
+import type { EstadoPuzzle, usePuzzle } from '@/hooks/usePuzzle';
 import type { Coleccion } from '@/types';
+import type { Bando } from '@/utils/ajedrez';
 import { formatoTiempo } from '@/utils/tiempo';
 import { InfoTurno } from './InfoTurno';
 import styles from './PanelPuzzle.module.css';
@@ -12,7 +13,7 @@ import styles from './PanelPuzzle.module.css';
 interface PanelPuzzleProps {
   coleccion: Coleccion;
   juego: ReturnType<typeof usePuzzle>;
-  turno: 'white' | 'black';
+  turno: Bando;
   siguiente: string | null;
 }
 
@@ -27,7 +28,7 @@ export function PanelPuzzle({ coleccion, juego, turno, siguiente }: PanelPuzzleP
   if (estado === 'resuelto') titulo = `${mate ? '¡Mate!' : '¡Bien jugado!'} ${fallos === 0 && pistas === 0 ? 'Lo has visto a la primera' : 'Puzzle resuelto'}`;
   if (estado === 'visto') titulo = 'Esta era la solución';
 
-  const mensajes: Record<string, { tipo: string; icono: IconName; titulo: string; texto: string }> = {
+  const mensajes: Record<EstadoPuzzle, { tipo: string; icono: IconName; titulo: string; texto: string }> = {
     jugando: {
       tipo: styles.info,
       icono: 'info',

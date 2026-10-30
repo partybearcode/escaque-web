@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
+import { turnoDe } from '@/utils/ajedrez';
 import { COLORES_TABLERO } from './boardColors';
 
 interface MiniTableroProps {
@@ -18,7 +19,6 @@ export function MiniTablero({ fen, ancho }: MiniTableroProps) {
     return () => observador.disconnect();
   }, [ancho]);
 
-  const turno = fen.split(' ')[1] === 'b' ? 'black' : 'white';
   const tamano = ancho ?? medido;
 
   return (
@@ -27,7 +27,7 @@ export function MiniTablero({ fen, ancho }: MiniTableroProps) {
         <Chessboard
           position={fen}
           boardWidth={tamano}
-          boardOrientation={turno}
+          boardOrientation={turnoDe(fen)}
           arePiecesDraggable={false}
           showBoardNotation={false}
           animationDuration={0}

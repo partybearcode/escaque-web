@@ -1,9 +1,10 @@
 import { Icon } from '@/components/ui/Icon';
+import { textoTurno, type Bando } from '@/utils/ajedrez';
 import { formatoTiempo } from '@/utils/tiempo';
 import styles from './InfoTurno.module.css';
 
 interface InfoTurnoProps {
-  turno: 'white' | 'black';
+  turno: Bando;
   segundos?: number;
   className?: string;
 }
@@ -13,7 +14,7 @@ export function InfoTurno({ turno, segundos, className }: InfoTurnoProps) {
     <div className={[styles.info, className].filter(Boolean).join(' ')}>
       <p className={styles.turno}>
         <span className={`${styles.ficha} ${turno === 'black' ? styles.fichaNegra : ''}`} aria-hidden="true" />
-        {turno === 'white' ? 'Juegan blancas' : 'Juegan negras'}
+        {textoTurno(turno)}
       </p>
       {segundos !== undefined && (
         <p className={styles.tiempo}>
