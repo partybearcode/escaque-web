@@ -1,0 +1,127 @@
+.buscador {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.iconoBuscar {
+  position: absolute;
+  left: var(--space-4);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.entrada {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 52px 0 48px;
+  border: 1.5px solid var(--color-divider);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 1rem;
+}
+
+.entrada:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.entrada::-webkit-search-cancel-button {
+  display: none;
+}
+
+.limpiar {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.limpiar:hover {
+  background: var(--color-surface-high);
+}
+
+.filtros {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  margin-bottom: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-size);
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.distribucion {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  margin-top: var(--space-5);
+}
+
+.panel {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+  padding: var(--space-5);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.panelTitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: 1.15rem;
+}
+
+.panelTitulo svg {
+  color: var(--color-gold);
+}
+
+@media (max-width: 1023px) {
+  .distribucion {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .panelTitulo {
+    display: none;
+  }
+}
