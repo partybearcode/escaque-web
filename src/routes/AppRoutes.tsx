@@ -1,0 +1,29 @@
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from '@/components/layout/Layout';
+import { Ayuda } from '@/pages/ayuda/Ayuda';
+import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
+import { Explorar } from '@/pages/explorar/Explorar';
+import { Inicio } from '@/pages/inicio/Inicio';
+import { Login } from '@/pages/login/Login';
+import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
+import { Perfil } from '@/pages/perfil/Perfil';
+import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
+import { Registro } from '@/pages/registro/Registro';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route index element={<Bienvenida />} />
+      <Route element={<Layout />}>
+        <Route path="inicio" element={<Inicio />} />
+        <Route path="explorar" element={<Explorar />} />
+        <Route path="puzzle/:coleccionId/:numero" element={<PuzzlePagina />} />
+        <Route path="ayuda" element={<Ayuda />} />
+        <Route path="login" element={<Login />} />
+        <Route path="registro" element={<Registro />} />
+        <Route path="perfil" element={<Perfil />} />
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
+    </Routes>
+  );
+}

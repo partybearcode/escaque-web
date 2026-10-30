@@ -1,3 +1,12 @@
+import { BrowserRouter } from 'react-router-dom';
+import { AppRoutes } from '@/routes/AppRoutes';
+import { ScrollArriba } from '@/routes/ScrollArriba';
+
 export function App() {
-  return <h1>Escaque</h1>;
+  return (
+    <BrowserRouter>
+      <ScrollArriba />
+      <AppRoutes />
+    </BrowserRouter>
+  );
 }

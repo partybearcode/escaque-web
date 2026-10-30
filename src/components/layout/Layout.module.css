@@ -1,0 +1,28 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.principal {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) 0;
+}
+
+.principal:focus {
+  outline: none;
+}
+
+.principal > * {
+  animation: entrarPagina 0.3s ease-out both;
+}
+
+@keyframes entrarPagina {
+  from {
+    opacity: 0;
+  }
+}
