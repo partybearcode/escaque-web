@@ -4,7 +4,6 @@ import * as auth from '@/services/authService';
 import { sesionGuardada } from '@/services/sesionGuardada';
 import * as usuarios from '@/services/usuarioService';
 import type { Usuario } from '@/types';
-import { actualizarCuenta, borrarCuenta } from '@/utils/cuentasLocales';
 
 interface AuthContextValue {
   usuario: Usuario | null;
@@ -13,9 +12,9 @@ interface AuthContextValue {
   entrarComoInvitado(): void;
   iniciarSesion(email: string, contrasena: string, recordar: boolean): Promise<Usuario>;
   registrarse(datos: auth.DatosRegistro): Promise<Usuario>;
-  guardarPerfil(cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>): void;
+  guardarPerfil(cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>): Promise<void>;
   cerrarSesion(): void;
-  eliminarCuenta(): void;
+  eliminarCuenta(): Promise<void>;
 }
 
 const CLAVE_INVITADO = 'escaque.invitado';
@@ -75,21 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registrarse = useCallback(async (datos: auth.DatosRegistro) => empezarSesion(await auth.registrar(datos), false), [empezarSesion]);
 
-  const guardarPerfil = useCallback(
-    (cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>) => {
-      if (!usuario) return;
-      const actualizado = { ...usuario, ...cambios };
-      actualizarCuenta(usuario.email, actualizado);
-      sesionGuardada.actualizarUsuario(actualizado);
-      setUsuario(actualizado);
-    },
-    [usuario],
-  );
-
-  const eliminarCuenta = useCallback(() => {
-    if (usuario) borrarCuenta(usuario.email);
-    olvidarSesion();
-  }, [usuario, olvidarSesion]);
+  const guardarPerfil = useCallback(async (cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>) => {
+    const actualizado = await usuarios.actualizarPerfil(cambios);
+    sesionGuardada.actualizarUsuario(actualizado);
+    setUsuario(actualizado);
+  }, []);
 
   const valor = useMemo(
     () => ({
@@ -101,9 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       registrarse,
       guardarPerfil,
       cerrarSesion: olvidarSesion,
-      eliminarCuenta,
+      eliminarCuenta: usuarios.eliminarCuenta,
     }),
-    [usuario, invitado, sesionCaducada, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, eliminarCuenta, olvidarSesion],
+    [usuario, invitado, sesionCaducada, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, olvidarSesion],
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
