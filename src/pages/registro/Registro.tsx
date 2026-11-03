@@ -119,7 +119,7 @@ export function Registro() {
             icono="user"
             autoComplete="username"
             placeholder="raul_ajedrez"
-            ayuda="De 3 a 30: minúsculas, números, . y _"
+            ayuda="De 3 a 30: minúsculas, números y _"
             required
             maxLength={30}
             value={form.valores.nombreUsuario}
