@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { TarjetaAcceso } from '@/components/layout/TarjetaAcceso';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { ErrorApi } from '@/services/api';
 import { useForm, type Errores } from '@/hooks/useForm';
 import { mascaraEmail, sinVacios, validarEmail } from '@/utils/validaciones';
 import styles from '@/components/layout/TarjetaAcceso.module.css';
@@ -32,11 +33,10 @@ interface EstadoNavegacion {
 
 export function Login() {
   useDocumentTitle('Iniciar sesión');
-  const { iniciarSesion } = useAuth();
+  const { iniciarSesion, sesionCaducada } = useAuth();
   const { mostrar } = useToast();
-  const navigate = useNavigate();
   const estado = (useLocation().state ?? {}) as EstadoNavegacion;
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ mensaje: string; credenciales: boolean } | null>(null);
 
   const form = useForm<ValoresLogin>({
     inicial: { email: '', contrasena: '', recordar: true },
@@ -45,11 +45,12 @@ export function Login() {
     async alEnviar({ email, contrasena, recordar }) {
       setError(null);
       try {
-        await iniciarSesion(email, contrasena, recordar);
-        mostrar('Has iniciado sesión. Bienvenido de nuevo.');
-        navigate(estado.desde ?? '/inicio', { replace: true });
+        const { nombreUsuario } = await iniciarSesion(email, contrasena, recordar);
+        mostrar(`Has entrado como ${nombreUsuario}.`);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'No se ha podido iniciar sesión.');
+        const credenciales = e instanceof ErrorApi && e.estado === 401;
+        const mensaje = credenciales ? 'El correo o la contraseña no son correctos.' : e instanceof Error ? e.message : 'No se ha podido iniciar sesión.';
+        setError({ mensaje, credenciales });
       }
     },
   });
@@ -65,14 +66,25 @@ export function Login() {
         </>
       }
     >
-      {estado.motivo === 'privada' && !error && (
+      {sesionCaducada && !error && (
+        <Alert tipo="aviso" titulo="Tu sesión ha caducado">
+          Por seguridad la sesión dura un día. Vuelve a entrar para seguir.
+        </Alert>
+      )}
+      {estado.motivo === 'privada' && !sesionCaducada && !error && (
         <Alert tipo="info" titulo="Necesitas iniciar sesión">
           Esa página es solo para usuarios registrados. Entra y te llevamos allí.
         </Alert>
       )}
       {error && (
         <Alert tipo="error" titulo="No hemos podido entrar">
-          {error} Si no recuerdas tu cuenta, puedes <Link to="/registro">crear una nueva</Link>.
+          {error.mensaje}
+          {error.credenciales && (
+            <>
+              {' '}
+              Si no tienes cuenta, puedes <Link to="/registro">crear una nueva</Link>.
+            </>
+          )}
         </Alert>
       )}
 

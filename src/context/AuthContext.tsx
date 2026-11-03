@@ -1,12 +1,15 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { alCaducarSesion, ErrorApi } from '@/services/api';
 import * as auth from '@/services/authService';
 import { sesionGuardada } from '@/services/sesionGuardada';
+import * as usuarios from '@/services/usuarioService';
 import type { Usuario } from '@/types';
 import { actualizarCuenta, borrarCuenta } from '@/utils/cuentasLocales';
 
 interface AuthContextValue {
   usuario: Usuario | null;
   invitado: boolean;
+  sesionCaducada: boolean;
   entrarComoInvitado(): void;
   iniciarSesion(email: string, contrasena: string, recordar: boolean): Promise<Usuario>;
   registrarse(datos: auth.DatosRegistro): Promise<Usuario>;
@@ -22,6 +25,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(() => sesionGuardada.usuario());
   const [invitado, setInvitado] = useState(() => localStorage.getItem(CLAVE_INVITADO) === 'si');
+  const [sesionCaducada, setSesionCaducada] = useState(false);
 
   const olvidarSesion = useCallback(() => {
     sesionGuardada.borrar();
@@ -30,6 +34,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(null);
   }, []);
 
+  useEffect(
+    () =>
+      alCaducarSesion(() => {
+        olvidarSesion();
+        setSesionCaducada(true);
+      }),
+    [olvidarSesion],
+  );
+
+  useEffect(() => {
+    if (!sesionGuardada.token()) return;
+    usuarios
+      .leerPerfil()
+      .then((actual) => {
+        sesionGuardada.actualizarUsuario(actual);
+        setUsuario(actual);
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof ErrorApi) || !error.sinServidor) olvidarSesion();
+      });
+  }, [olvidarSesion]);
+
   const entrarComoInvitado = useCallback(() => {
     localStorage.setItem(CLAVE_INVITADO, 'si');
     setInvitado(true);
@@ -37,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const empezarSesion = useCallback(({ token, usuario: nuevo }: auth.Acceso, recordar: boolean) => {
     sesionGuardada.guardar(token, nuevo, recordar);
+    setSesionCaducada(false);
     setUsuario(nuevo);
     return nuevo;
   }, []);
@@ -68,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       usuario,
       invitado,
+      sesionCaducada,
       entrarComoInvitado,
       iniciarSesion,
       registrarse,
@@ -75,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cerrarSesion: olvidarSesion,
       eliminarCuenta,
     }),
-    [usuario, invitado, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, eliminarCuenta, olvidarSesion],
+    [usuario, invitado, sesionCaducada, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, eliminarCuenta, olvidarSesion],
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
