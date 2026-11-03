@@ -1,5 +1,5 @@
 import { useState, type FocusEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -46,7 +46,6 @@ export function Registro() {
   useDocumentTitle('Crear cuenta');
   const { registrarse } = useAuth();
   const { mostrar } = useToast();
-  const navigate = useNavigate();
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [yaRegistrado, setYaRegistrado] = useState(false);
 
@@ -66,7 +65,6 @@ export function Registro() {
         }
         await registrarse({ nombreUsuario, email, contrasena, nivelElegido: nivelElegido as Dificultad });
         mostrar(`Cuenta creada. Ya puedes empezar a entrenar, ${nombreUsuario}.`);
-        navigate('/inicio', { replace: true });
       } catch (error) {
         const errores = erroresDeCampos(error);
         form.setErroresServidor(errores);
