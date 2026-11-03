@@ -226,7 +226,8 @@
     display: none;
   }
 
-  .cuenta {
+  .cuenta,
+  .logros {
     padding: var(--space-4);
   }
 

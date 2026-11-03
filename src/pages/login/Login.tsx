@@ -39,7 +39,7 @@ export function Login() {
   const [error, setError] = useState<{ mensaje: string; credenciales: boolean } | null>(null);
 
   const form = useForm<ValoresLogin>({
-    inicial: { email: '', contrasena: '', recordar: true },
+    inicial: { email: '', contrasena: '', recordar: false },
     validar,
     mascaras: { email: mascaraEmail },
     async alEnviar({ email, contrasena, recordar }) {
