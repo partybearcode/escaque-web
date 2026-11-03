@@ -26,6 +26,15 @@ export class ErrorApi extends Error {
   }
 }
 
+const oyentesSesionCaducada = new Set<() => void>();
+
+export function alCaducarSesion(avisar: () => void) {
+  oyentesSesionCaducada.add(avisar);
+  return () => {
+    oyentesSesionCaducada.delete(avisar);
+  };
+}
+
 interface OpcionesPeticion {
   metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   cuerpo?: unknown;
@@ -58,6 +67,7 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
   const datos: unknown = await respuesta.json().catch(() => null);
   if (respuesta.ok) return datos as T;
 
+  if (respuesta.status === 401 && token) oyentesSesionCaducada.forEach((avisar) => avisar());
   const problema = (datos ?? {}) as Problema;
   throw new ErrorApi(problema.detail ?? MENSAJES_POR_ESTADO[respuesta.status] ?? 'Algo ha fallado. Inténtalo de nuevo.', respuesta.status, problema.errores);
 }
