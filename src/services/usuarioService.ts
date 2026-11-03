@@ -31,3 +31,38 @@ export function aNivelApi(nivel: Dificultad): NivelApi {
 export async function leerPerfil(): Promise<Usuario> {
   return aUsuario(await peticion<UsuarioApi>('/usuarios/me'));
 }
+
+export async function actualizarPerfil(cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>): Promise<Usuario> {
+  const cuerpo = { nombreUsuario: cambios.nombreUsuario, email: cambios.email, nivelPreferido: aNivelApi(cambios.nivelElegido) };
+  return aUsuario(await peticion<UsuarioApi>('/usuarios/me', { metodo: 'PUT', cuerpo }));
+}
+
+export function eliminarCuenta(): Promise<void> {
+  return peticion<void>('/usuarios/me', { metodo: 'DELETE' });
+}
+
+export interface Estadisticas {
+  rating: number;
+  xp: number;
+  nivel: number;
+  rachaActual: number;
+  rachaMaxima: number;
+  intentos: number;
+  resueltos: number;
+  porcentajeAcierto: number;
+}
+
+export interface Logro {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  conseguidoEn: string;
+}
+
+export function leerEstadisticas(): Promise<Estadisticas> {
+  return peticion<Estadisticas>('/usuarios/me/estadisticas');
+}
+
+export function leerLogros(): Promise<Logro[]> {
+  return peticion<Logro[]>('/usuarios/me/logros');
+}
