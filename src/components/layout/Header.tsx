@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { useAjustes } from '@/context/AjustesContext';
 import { DIFICULTADES } from '@/data/dificultades';
+import { BotonCerrarSesion } from './BotonCerrarSesion';
 import { Logo } from './Logo';
 import styles from './Header.module.css';
 
@@ -62,10 +63,13 @@ export function Header() {
             <Icon name="settings" />
           </NavLink>
           {usuario ? (
-            <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
-              <Avatar nombre={usuario.nombreUsuario} />
-              <span>{usuario.nombreUsuario}</span>
-            </NavLink>
+            <>
+              <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
+                <Avatar nombre={usuario.nombreUsuario} />
+                <span>{usuario.nombreUsuario}</span>
+              </NavLink>
+              <BotonCerrarSesion soloIcono className={styles.botonIcono} />
+            </>
           ) : (
             <div className={styles.cuenta}>
               <ButtonLink to="/login" variant="secundario" pequeno>
