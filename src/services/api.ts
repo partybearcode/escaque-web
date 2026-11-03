@@ -1,6 +1,7 @@
 import { sesionGuardada } from './sesionGuardada';
 
 const URL_API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api';
+const ESPERA_MAXIMA_MS = 10000;
 
 const MENSAJES_POR_ESTADO: Record<number, string> = {
   400: 'Hay datos que no son válidos. Revisa los campos marcados.',
@@ -26,7 +27,27 @@ export class ErrorApi extends Error {
   }
 }
 
+export type EstadoServidor = 'disponible' | 'caido';
+
+let estadoServidor: EstadoServidor = 'disponible';
+const oyentesServidor = new Set<() => void>();
 const oyentesSesionCaducada = new Set<() => void>();
+
+function cambiarEstadoServidor(nuevo: EstadoServidor) {
+  if (nuevo === estadoServidor) return;
+  estadoServidor = nuevo;
+  oyentesServidor.forEach((avisar) => avisar());
+}
+
+export const servidor = {
+  estado: () => estadoServidor,
+  suscribirse(avisar: () => void) {
+    oyentesServidor.add(avisar);
+    return () => {
+      oyentesServidor.delete(avisar);
+    };
+  },
+};
 
 export function alCaducarSesion(avisar: () => void) {
   oyentesSesionCaducada.add(avisar);
@@ -51,17 +72,24 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
   if (token) cabeceras.Authorization = `Bearer ${token}`;
 
+  if (!navigator.onLine) {
+    throw new ErrorApi('Te has quedado sin conexión. Cuando vuelva, inténtalo de nuevo.', 0);
+  }
+
   let respuesta: Response;
   try {
     respuesta = await fetch(URL_API + ruta, {
       method: metodo,
       headers: cabeceras,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
     });
   } catch {
+    cambiarEstadoServidor('caido');
     throw new ErrorApi('No podemos conectar con el servidor de Escaque. Comprueba tu conexión o inténtalo en un momento.', 0);
   }
 
+  cambiarEstadoServidor(respuesta.status >= 500 ? 'caido' : 'disponible');
   if (respuesta.status === 204) return undefined as T;
 
   const datos: unknown = await respuesta.json().catch(() => null);
@@ -69,5 +97,15 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
 
   if (respuesta.status === 401 && token) oyentesSesionCaducada.forEach((avisar) => avisar());
   const problema = (datos ?? {}) as Problema;
-  throw new ErrorApi(problema.detail ?? MENSAJES_POR_ESTADO[respuesta.status] ?? 'Algo ha fallado. Inténtalo de nuevo.', respuesta.status, problema.errores);
+  const mensaje = respuesta.status >= 500 ? 'El servidor ha tenido un problema. Inténtalo de nuevo en un momento.' : problema.detail;
+  throw new ErrorApi(mensaje ?? MENSAJES_POR_ESTADO[respuesta.status] ?? 'Algo ha fallado. Inténtalo de nuevo.', respuesta.status, problema.errores);
+}
+
+export async function comprobarServidor(): Promise<boolean> {
+  try {
+    await peticion<unknown>('/temas');
+    return true;
+  } catch {
+    return false;
+  }
 }
