@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FocusEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -9,7 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import type { Dificultad } from '@/types';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useForm, type Errores } from '@/hooks/useForm';
-import { ErrorCuenta } from '@/utils/cuentasLocales';
+import { camposOcupados, comprobarDisponibilidad, erroresDeCampos } from '@/services/authService';
 import {
   mascaraEmail,
   mascaraNombreUsuario,
@@ -48,6 +48,7 @@ export function Registro() {
   const { mostrar } = useToast();
   const navigate = useNavigate();
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
+  const [yaRegistrado, setYaRegistrado] = useState(false);
 
   const form = useForm<ValoresRegistro>({
     inicial: { nombreUsuario: '', email: '', contrasena: '', repetir: '', nivelElegido: 'facil', acepto: false },
@@ -55,16 +56,34 @@ export function Registro() {
     mascaras: { nombreUsuario: mascaraNombreUsuario, email: mascaraEmail },
     async alEnviar({ nombreUsuario, email, contrasena, nivelElegido }) {
       setErrorGeneral(null);
+      setYaRegistrado(false);
       try {
+        const ocupados = camposOcupados(await comprobarDisponibilidad({ email, nombreUsuario }));
+        if (Object.keys(ocupados).length > 0) {
+          form.setErroresServidor(ocupados);
+          setYaRegistrado(Boolean(ocupados.email));
+          return;
+        }
         await registrarse({ nombreUsuario, email, contrasena, nivelElegido: nivelElegido as Dificultad });
         mostrar(`Cuenta creada. Ya puedes empezar a entrenar, ${nombreUsuario}.`);
         navigate('/inicio', { replace: true });
       } catch (error) {
-        if (error instanceof ErrorCuenta && error.campo) form.setErroresServidor({ [error.campo]: error.message });
+        const errores = erroresDeCampos(error);
+        form.setErroresServidor(errores);
+        setYaRegistrado(Boolean(errores.email));
         setErrorGeneral(error instanceof Error ? error.message : 'No se ha podido crear la cuenta.');
       }
     },
   });
+
+  async function comprobarAlSalir(evento: FocusEvent<HTMLInputElement>) {
+    form.salir(evento);
+    const campo = evento.target.name as 'email' | 'nombreUsuario';
+    if (validar(form.valores)[campo]) return;
+    const disponibilidad = await comprobarDisponibilidad({ [campo]: form.valores[campo] }).catch(() => null);
+    const ocupado = disponibilidad && camposOcupados(disponibilidad)[campo];
+    if (ocupado) form.setErroresServidor({ [campo]: ocupado });
+  }
 
   return (
     <TarjetaAcceso
@@ -78,7 +97,12 @@ export function Registro() {
         </>
       }
     >
-      {errorGeneral && (
+      {yaRegistrado && (
+        <Alert tipo="info" titulo="Ese correo ya está registrado">
+          Si la cuenta es tuya, <Link to="/login">inicia sesión</Link>. Si no, usa otro correo.
+        </Alert>
+      )}
+      {errorGeneral && !yaRegistrado && (
         <Alert tipo="error" titulo="No hemos podido crear la cuenta">
           {errorGeneral}
         </Alert>
@@ -102,7 +126,7 @@ export function Registro() {
             maxLength={30}
             value={form.valores.nombreUsuario}
             onChange={form.cambiar}
-            onBlur={form.salir}
+            onBlur={comprobarAlSalir}
             error={form.errorDe('nombreUsuario')}
             correcto={form.esCorrecto('nombreUsuario')}
           />
@@ -118,7 +142,7 @@ export function Registro() {
             required
             value={form.valores.email}
             onChange={form.cambiar}
-            onBlur={form.salir}
+            onBlur={comprobarAlSalir}
             error={form.errorDe('email')}
             correcto={form.esCorrecto('email')}
           />
