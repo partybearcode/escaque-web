@@ -6,7 +6,7 @@ function responder(estado: number, cuerpo?: unknown) {
   return vi.fn().mockResolvedValue(new Response(cuerpo === undefined ? null : JSON.stringify(cuerpo), { status: estado }));
 }
 
-const usuario = { nombreUsuario: 'raul', email: 'raul@escaque.es', nivelElegido: 'facil' as const, rating: 1200, racha: 0, creadoEn: '2026-11-03' };
+const usuario = { nombreUsuario: 'raul', email: 'raul@escaque.es', rol: 'JUGADOR' as const, nivelElegido: 'facil' as const, rating: 1200, racha: 0, creadoEn: '2026-11-03' };
 
 describe('peticion', () => {
   afterEach(() => {
