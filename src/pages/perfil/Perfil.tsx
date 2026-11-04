@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BotonCerrarSesion } from '@/components/layout/BotonCerrarSesion';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
@@ -46,7 +46,11 @@ export function Perfil() {
   }
 
   const nivel = DIFICULTADES[usuario.nivelElegido].nombre;
-  const alta = new Date(usuario.creadoEn).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const alta = new Date(usuario.creadoEn).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <>
@@ -74,9 +78,17 @@ export function Perfil() {
       <section className={styles.cuenta} aria-labelledby="titulo-cuenta">
         <div>
           <h2 id="titulo-cuenta">Cuenta</h2>
-          <p className={styles.texto}>Cerrar sesión borra la sesión guardada en este navegador. Eliminar la cuenta borra tus datos del servidor y no se puede deshacer.</p>
+          <p className={styles.texto}>
+            {usuario.rol === 'ADMIN' && 'Como administrador puedes importar PGN al servidor. '}
+            Cerrar sesión borra la sesión guardada en este navegador. Eliminar la cuenta borra tus datos del servidor y no se puede deshacer.
+          </p>
         </div>
         <div className={styles.acciones}>
+          {usuario.rol === 'ADMIN' && (
+            <ButtonLink to="/admin" variant="secundario" icon="settings">
+              Administración
+            </ButtonLink>
+          )}
           <BotonCerrarSesion />
           <Button variant="peligro" icon="trash" onClick={() => setDialogo('borrar')}>
             Eliminar cuenta
