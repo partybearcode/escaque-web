@@ -1,16 +1,18 @@
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ColeccionCard } from '@/components/coleccion/ColeccionCard';
+import { ListaColecciones } from '@/components/coleccion/ListaColecciones';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { Icon } from '@/components/ui/Icon';
 import { StateMessage } from '@/components/ui/StateMessage';
-import { COLECCIONES, TEMAS } from '@/data/colecciones';
 import { DIFICULTADES } from '@/data/dificultades';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { usePaginas } from '@/hooks/usePaginas';
+import { useRetardo } from '@/hooks/useRetardo';
+import { useTemas } from '@/hooks/useTemas';
+import { buscarColecciones, type FiltrosColecciones } from '@/services/coleccionService';
 import type { Dificultad } from '@/types';
-import { filtrarColecciones } from './filtrarColecciones';
-import rejilla from '@/components/coleccion/RejillaColecciones.module.css';
 import styles from './Explorar.module.css';
 
 export function Explorar() {
@@ -18,9 +20,9 @@ export function Explorar() {
   const [params, setParams] = useSearchParams();
   const texto = params.get('texto') ?? '';
   const tema = params.get('tema') ?? '';
-  const dificultad = params.get('dificultad') ?? '';
-
-  const resultado = filtrarColecciones(COLECCIONES, { texto, tema, dificultad });
+  const dificultad = (params.get('dificultad') ?? '') as Dificultad | '';
+  const { temas } = useTemas();
+  const textoBuscado = useRetardo(texto);
   const hayFiltros = Boolean(texto || tema || dificultad);
 
   function cambiarFiltro(clave: string, valor: string) {
@@ -45,7 +47,7 @@ export function Explorar() {
           id="buscar"
           type="search"
           className={styles.entrada}
-          placeholder="Busca por nombre o descripción, por ejemplo: mate"
+          placeholder="Busca por nombre, por ejemplo: unidad 3"
           value={texto}
           maxLength={60}
           onChange={(evento) => cambiarFiltro('texto', evento.target.value)}
@@ -66,7 +68,7 @@ export function Explorar() {
             <legend className={styles.leyenda}>Tema</legend>
             <div className={styles.chips}>
               <FilterChip texto="Todos" activo={!tema} onClick={() => cambiarFiltro('tema', '')} />
-              {TEMAS.map((t) => (
+              {temas.map((t) => (
                 <FilterChip
                   key={t.codigo}
                   texto={t.nombre}
@@ -103,36 +105,54 @@ export function Explorar() {
           <h2 id="titulo-resultados" className="visually-hidden">
             Resultados
           </h2>
-          <div className={styles.resumen} aria-live="polite">
-            <span>
-              {resultado.length} {resultado.length === 1 ? 'colección' : 'colecciones'}
-              {hayFiltros && ' con estos filtros'}
-            </span>
-          </div>
-
-          {resultado.length === 0 ? (
-            <StateMessage
-              icono="search"
-              titulo="No hay colecciones con estos filtros"
-              accion={
-                <Button variant="secundario" onClick={quitarFiltros}>
-                  Quitar filtros
-                </Button>
-              }
-            >
-              Prueba con otra palabra o cambia el tema o la dificultad.
-            </StateMessage>
-          ) : (
-            <ul className={rejilla.rejilla}>
-              {resultado.map((coleccion) => (
-                <li key={coleccion.id}>
-                  <ColeccionCard coleccion={coleccion} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <Resultados
+            key={`${textoBuscado}|${tema}|${dificultad}`}
+            filtros={{ texto: textoBuscado, tema, dificultad }}
+            hayFiltros={hayFiltros}
+            quitarFiltros={quitarFiltros}
+          />
         </section>
       </div>
+    </>
+  );
+}
+
+interface ResultadosProps {
+  filtros: FiltrosColecciones;
+  hayFiltros: boolean;
+  quitarFiltros(): void;
+}
+
+function Resultados({ filtros, hayFiltros, quitarFiltros }: ResultadosProps) {
+  const [filtrosFijos] = useState(filtros);
+  const cargarPagina = useCallback((pagina: number) => buscarColecciones(filtrosFijos, pagina), [filtrosFijos]);
+  const paginas = usePaginas(cargarPagina);
+
+  return (
+    <>
+      <div className={styles.resumen} aria-live="polite">
+        <span>
+          {paginas.cargando && paginas.pagina < 0
+            ? 'Buscando colecciones'
+            : `${paginas.total} ${paginas.total === 1 ? 'colección' : 'colecciones'}${hayFiltros ? ' con estos filtros' : ''}`}
+        </span>
+      </div>
+      <ListaColecciones
+        paginas={paginas}
+        vacio={
+          <StateMessage
+            icono="search"
+            titulo="No hay colecciones con estos filtros"
+            accion={
+              <Button variant="secundario" onClick={quitarFiltros}>
+                Quitar filtros
+              </Button>
+            }
+          >
+            Prueba con otra palabra o cambia el tema o la dificultad.
+          </StateMessage>
+        }
+      />
     </>
   );
 }
