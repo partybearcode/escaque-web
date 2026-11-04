@@ -18,6 +18,7 @@ import { destinosLegales, turnoDe } from '@/utils/ajedrez';
 import { guardarUltimo, marcarResuelto } from '@/utils/progreso';
 import { InfoTurno } from './componentes/InfoTurno';
 import { PanelPuzzle } from './componentes/PanelPuzzle';
+import { useIntento } from './useIntento';
 import styles from './PuzzlePagina.module.css';
 
 export function PuzzlePagina() {
@@ -67,6 +68,7 @@ export function PuzzlePagina() {
 function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles: Puzzle[]; numero: number }) {
   const puzzle = puzzles[numero - 1];
   const juego = usePuzzle(puzzle);
+  const envio = useIntento(puzzle, juego, coleccion.local);
   const navigate = useNavigate();
   const turno = turnoDe(puzzle.fen);
   const [seleccion, setSeleccion] = useState<Square | null>(null);
@@ -145,7 +147,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
           </p>
         </div>
 
-        <PanelPuzzle coleccion={coleccion} puzzle={puzzle} juego={juego} turno={turno} siguiente={siguiente} />
+        <PanelPuzzle coleccion={coleccion} puzzle={puzzle} juego={juego} envio={envio} turno={turno} siguiente={siguiente} />
       </div>
     </div>
   );
