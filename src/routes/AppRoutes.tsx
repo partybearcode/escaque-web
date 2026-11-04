@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
+import { Admin } from '@/pages/admin/Admin';
 import { Ajustes } from '@/pages/ajustes/Ajustes';
 import { Ayuda } from '@/pages/ayuda/Ayuda';
 import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
@@ -14,6 +15,7 @@ import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
 import { Perfil } from '@/pages/perfil/Perfil';
 import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
 import { Registro } from '@/pages/registro/Registro';
+import { RutaAdmin } from './RutaAdmin';
 import { RutaPrivada } from './RutaPrivada';
 import { RutaPublica } from './RutaPublica';
 
@@ -38,6 +40,9 @@ export function AppRoutes() {
           <Route path="mis-colecciones/nueva" element={<EditarColeccion />} />
           <Route path="mis-colecciones/importar" element={<ImportarLocal />} />
           <Route path="coleccion/:id/editar" element={<EditarColeccion />} />
+        </Route>
+        <Route element={<RutaAdmin />}>
+          <Route path="admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<NoEncontrada />} />
       </Route>
