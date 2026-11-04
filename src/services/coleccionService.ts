@@ -1,6 +1,7 @@
 import { dificultadDeRating } from '@/data/dificultades';
 import type { Coleccion, Dificultad, Pagina, Puzzle } from '@/types';
 import { peticion } from './api';
+import * as locales from './coleccionesLocales';
 import { aNivelApi, type NivelApi } from './usuarioService';
 
 export interface ColeccionApi {
@@ -74,10 +75,12 @@ export async function buscarColecciones({ texto, tema, dificultad }: FiltrosCole
 }
 
 export async function leerColeccion(id: number): Promise<Coleccion> {
+  if (locales.esLocal(id)) return locales.leerColeccion(id);
   return aColeccion(await peticion<ColeccionApi>(`/colecciones/${id}`));
 }
 
 export async function leerPuzzles(id: number): Promise<Puzzle[]> {
+  if (locales.esLocal(id)) return locales.leerPuzzles(id);
   const lista = await peticion<PuzzleDeColeccionApi[]>(`/colecciones/${id}/puzzles`);
   return lista.map(({ puzzle }) => puzzle);
 }
@@ -95,6 +98,7 @@ export async function actualizarColeccion(id: number, datos: DatosColeccion): Pr
 }
 
 export async function borrarColeccion(id: number): Promise<void> {
+  if (locales.esLocal(id)) return locales.borrarColeccion(id);
   return peticion<void>(`/colecciones/${id}`, { metodo: 'DELETE' });
 }
 
