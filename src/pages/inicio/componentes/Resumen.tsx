@@ -3,12 +3,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { DIFICULTADES } from '@/data/dificultades';
-import { leerProgreso } from '@/utils/progreso';
+import { totalResueltos } from '@/utils/progreso';
 import styles from './Resumen.module.css';
 
 export function Resumen() {
   const { usuario } = useAuth();
-  const resueltos = leerProgreso().resueltos.length;
+  const resueltos = totalResueltos();
 
   return (
     <section className={styles.resumen} aria-labelledby="titulo-inicio">
@@ -24,7 +24,7 @@ export function Resumen() {
           <dt>Racha</dt>
           <dd>
             <Icon name="fire" className={styles.racha} />
-            {usuario ? `${usuario.racha} días` : '0 días'}
+            {usuario?.racha === 1 ? '1 día' : `${usuario?.racha ?? 0} días`}
           </dd>
         </div>
         <div>

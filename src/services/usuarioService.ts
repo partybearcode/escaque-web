@@ -1,15 +1,16 @@
-import type { Dificultad, Usuario } from '@/types';
+import type { Dificultad, Rol, Usuario } from '@/types';
 import { peticion } from './api';
 
-type NivelApi = 'FACIL' | 'MEDIA' | 'DIFICIL';
+export type NivelApi = 'FACIL' | 'MEDIA' | 'DIFICIL';
 
 export interface UsuarioApi {
   id: number;
   nombreUsuario: string;
   email: string;
+  rol?: Rol;
   rating: number;
   rachaActual: number;
-  nivelPreferido: NivelApi;
+  nivelPreferido?: NivelApi;
   creadoEn: string;
 }
 
@@ -17,7 +18,8 @@ export function aUsuario(datos: UsuarioApi): Usuario {
   return {
     nombreUsuario: datos.nombreUsuario,
     email: datos.email,
-    nivelElegido: datos.nivelPreferido.toLowerCase() as Dificultad,
+    rol: datos.rol ?? 'JUGADOR',
+    nivelElegido: (datos.nivelPreferido ?? 'MEDIA').toLowerCase() as Dificultad,
     rating: datos.rating,
     racha: datos.rachaActual,
     creadoEn: datos.creadoEn,

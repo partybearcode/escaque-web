@@ -1,17 +1,19 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Chessboard } from 'react-chessboard';
 import type { Square } from 'chess.js';
 import { COLORES_TABLERO } from '@/components/board/boardColors';
 import { BarraProgreso } from '@/components/ui/BarraProgreso';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { Spinner } from '@/components/ui/Spinner';
 import { StateMessage } from '@/components/ui/StateMessage';
-import { buscarColeccion } from '@/data/colecciones';
 import { useAtajos } from '@/hooks/useAtajos';
+import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePuzzle } from '@/hooks/usePuzzle';
-import type { Coleccion } from '@/types';
+import { leerColeccion, leerPuzzles } from '@/services/coleccionService';
+import type { Coleccion, Puzzle } from '@/types';
 import { destinosLegales, turnoDe } from '@/utils/ajedrez';
 import { guardarUltimo, marcarResuelto } from '@/utils/progreso';
 import { InfoTurno } from './componentes/InfoTurno';
@@ -20,45 +22,62 @@ import styles from './PuzzlePagina.module.css';
 
 export function PuzzlePagina() {
   const params = useParams();
-  const coleccion = buscarColeccion(Number(params.coleccionId));
+  const coleccionId = Number(params.coleccionId);
   const numero = Number(params.numero);
-  const puzzle = coleccion?.puzzles[numero - 1];
-  useDocumentTitle(puzzle ? `Puzzle ${numero}` : 'Puzzle no encontrado');
+  const cargar = useCallback(() => Promise.all([leerColeccion(coleccionId), leerPuzzles(coleccionId)]), [coleccionId]);
+  const { datos, error, cargando, recargar } = useDatos(cargar);
+  const puzzle = datos?.[1][numero - 1];
+  useDocumentTitle(puzzle ? `Puzzle ${numero}` : 'Puzzle');
 
-  if (!coleccion || !puzzle) {
+  if (cargando) {
+    return (
+      <div className={styles.cargando} role="status">
+        <Spinner /> Preparando el puzzle
+      </div>
+    );
+  }
+
+  if (error || !datos || !puzzle) {
     return (
       <StateMessage
         icono="search"
         titulo="No encontramos ese puzzle"
         nivelTitulo={1}
         accion={
-          <ButtonLink to="/explorar" icon="back">
-            Volver a explorar
-          </ButtonLink>
+          <div className={styles.accionesEstado}>
+            {error && (
+              <Button variant="secundario" icon="refresh" onClick={recargar}>
+                Reintentar
+              </Button>
+            )}
+            <ButtonLink to="/explorar" icon="back">
+              Volver a explorar
+            </ButtonLink>
+          </div>
         }
       >
-        Puede que el enlace esté mal escrito o que el puzzle ya no exista.
+        {error ?? 'Puede que el enlace esté mal escrito o que el puzzle ya no exista.'}
       </StateMessage>
     );
   }
 
-  return <Partida key={`${coleccion.id}-${numero}`} coleccion={coleccion} numero={numero} />;
+  return <Partida key={`${coleccionId}-${numero}`} coleccion={datos[0]} puzzles={datos[1]} numero={numero} />;
 }
 
-function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }) {
-  const puzzle = coleccion.puzzles[numero - 1];
+function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles: Puzzle[]; numero: number }) {
+  const puzzle = puzzles[numero - 1];
   const juego = usePuzzle(puzzle);
   const navigate = useNavigate();
   const turno = turnoDe(puzzle.fen);
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const terminado = juego.estado === 'resuelto' || juego.estado === 'visto';
-  const total = coleccion.puzzles.length;
+  const total = puzzles.length;
   const siguiente = numero < total ? `/puzzle/${coleccion.id}/${numero + 1}` : null;
 
   useEffect(() => guardarUltimo(coleccion.id, numero), [coleccion.id, numero]);
   useEffect(() => {
-    if (juego.estado === 'resuelto') marcarResuelto(coleccion.id, numero);
-  }, [juego.estado, coleccion.id, numero]);
+    if (juego.estado === 'resuelto') marcarResuelto(coleccion.id, puzzle.id);
+  }, [juego.estado, coleccion.id, puzzle.id]);
 
   useAtajos({
     h: juego.pedirPista,
@@ -114,7 +133,10 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
               customLightSquareStyle={COLORES_TABLERO.claras}
               customDarkSquareStyle={COLORES_TABLERO.oscuras}
               customSquareStyles={estilosCasillas(juego, seleccion)}
-              customBoardStyle={{ borderRadius: '8px', boxShadow: '0 8px 24px rgb(0 0 0 / 18%)' }}
+              customBoardStyle={{
+                borderRadius: '8px',
+                boxShadow: '0 8px 24px rgb(0 0 0 / 18%)',
+              }}
               animationDuration={200}
             />
           </div>
@@ -123,7 +145,7 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
           </p>
         </div>
 
-        <PanelPuzzle coleccion={coleccion} juego={juego} turno={turno} siguiente={siguiente} />
+        <PanelPuzzle coleccion={coleccion} puzzle={puzzle} juego={juego} turno={turno} siguiente={siguiente} />
       </div>
     </div>
   );
@@ -132,8 +154,12 @@ function Partida({ coleccion, numero }: { coleccion: Coleccion; numero: number }
 function estilosCasillas(juego: ReturnType<typeof usePuzzle>, seleccion: Square | null): Record<string, CSSProperties> {
   const casillas: Record<string, CSSProperties> = {};
   if (juego.ultima) {
-    casillas[juego.ultima.from] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
-    casillas[juego.ultima.to] = { backgroundColor: COLORES_TABLERO.ultimaJugada };
+    casillas[juego.ultima.from] = {
+      backgroundColor: COLORES_TABLERO.ultimaJugada,
+    };
+    casillas[juego.ultima.to] = {
+      backgroundColor: COLORES_TABLERO.ultimaJugada,
+    };
   }
   if (juego.casillaPista) casillas[juego.casillaPista] = { backgroundColor: COLORES_TABLERO.pista };
   if (seleccion) {

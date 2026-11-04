@@ -1,10 +1,9 @@
 import { Badge } from '@/components/ui/Badge';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { nombreTema } from '@/data/colecciones';
-import { DIFICULTADES } from '@/data/dificultades';
+import { DIFICULTADES, dificultadDeRating } from '@/data/dificultades';
 import type { EstadoPuzzle, usePuzzle } from '@/hooks/usePuzzle';
-import type { Coleccion } from '@/types';
+import type { Coleccion, Puzzle } from '@/types';
 import type { Bando } from '@/utils/ajedrez';
 import { formatoTiempo } from '@/utils/tiempo';
 import { InfoTurno } from './InfoTurno';
@@ -12,17 +11,18 @@ import styles from './PanelPuzzle.module.css';
 
 interface PanelPuzzleProps {
   coleccion: Coleccion;
+  puzzle: Puzzle;
   juego: ReturnType<typeof usePuzzle>;
   turno: Bando;
   siguiente: string | null;
 }
 
-export function PanelPuzzle({ coleccion, juego, turno, siguiente }: PanelPuzzleProps) {
+export function PanelPuzzle({ coleccion, puzzle, juego, turno, siguiente }: PanelPuzzleProps) {
   const { estado, fallos, pistas } = juego;
   const terminado = estado === 'resuelto' || estado === 'visto';
   const mate = juego.posicion.isCheckmate();
   const { jugadas } = juego;
-  const nivel = DIFICULTADES[coleccion.dificultad];
+  const nivel = DIFICULTADES[dificultadDeRating(puzzle.rating)];
 
   let titulo = 'Encuentra la mejor jugada';
   if (estado === 'resuelto') titulo = `${mate ? '¡Mate!' : '¡Bien jugado!'} ${fallos === 0 && pistas === 0 ? 'Lo has visto a la primera' : 'Puzzle resuelto'}`;
@@ -35,9 +35,24 @@ export function PanelPuzzle({ coleccion, juego, turno, siguiente }: PanelPuzzleP
       titulo: juego.esperandoRival ? 'Bien jugado' : 'Tu turno',
       texto: juego.esperandoRival ? 'Ahora mueve tu rival.' : 'Toca una pieza y después su casilla. Si fallas, podrás intentarlo otra vez.',
     },
-    fallo: { tipo: styles.error, icono: 'close', titulo: 'Esa no es la jugada', texto: 'Tu rival tiene una defensa. Busca una jugada más fuerte.' },
-    resuelto: { tipo: styles.exito, icono: 'check', titulo: `¡Correcto! ${jugadas.at(-1) ?? ''}`, texto: 'Sigue así y tu racha crecerá.' },
-    visto: { tipo: styles.visto, icono: 'eye', titulo: 'Solución', texto: 'Repásala en el tablero y vuelve a intentarlo cuando quieras.' },
+    fallo: {
+      tipo: styles.error,
+      icono: 'close',
+      titulo: 'Esa no es la jugada',
+      texto: 'Tu rival tiene una defensa. Busca una jugada más fuerte.',
+    },
+    resuelto: {
+      tipo: styles.exito,
+      icono: 'check',
+      titulo: `¡Correcto! ${jugadas.at(-1) ?? ''}`,
+      texto: 'Sigue así y tu racha crecerá.',
+    },
+    visto: {
+      tipo: styles.visto,
+      icono: 'eye',
+      titulo: 'Solución',
+      texto: 'Repásala en el tablero y vuelve a intentarlo cuando quieras.',
+    },
   };
   const mensaje = mensajes[estado];
 
@@ -49,7 +64,8 @@ export function PanelPuzzle({ coleccion, juego, turno, siguiente }: PanelPuzzleP
       </h1>
       <div className={`${styles.insignias} ${styles.soloAncho}`}>
         <Badge tono={nivel.tono}>{nivel.nombre}</Badge>
-        <Badge tono="dorado">{nombreTema(coleccion.tema)}</Badge>
+        {puzzle.temas[0] && <Badge tono="dorado">{puzzle.temas[0].nombre}</Badge>}
+        <Badge>Rating {puzzle.rating}</Badge>
       </div>
 
       <div className={`${styles.mensaje} ${mensaje.tipo}`} role={estado === 'fallo' ? 'alert' : 'status'}>
