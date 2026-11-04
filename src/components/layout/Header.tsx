@@ -18,6 +18,7 @@ export function Header() {
   const enlaces = [
     { to: '/inicio', texto: 'Inicio' },
     { to: '/explorar', texto: 'Explorar' },
+    { to: '/mis-colecciones', texto: 'Mis colecciones' },
     ...(usuario ? [{ to: '/perfil', texto: 'Perfil' }] : []),
     { to: '/ayuda', texto: 'Ayuda' },
   ];
@@ -43,7 +44,7 @@ export function Header() {
           {usuario && (
             <div className={styles.datos}>
               <span className={styles.racha} title="Racha de días seguidos">
-                <Icon name="fire" size={18} /> {usuario.racha} días
+                <Icon name="fire" size={18} /> {usuario.racha} {usuario.racha === 1 ? 'día' : 'días'}
               </span>
               <span className={styles.nivel}>
                 <Icon name="star" size={16} /> Nivel {DIFICULTADES[usuario.nivelElegido].nombre.toLowerCase()}

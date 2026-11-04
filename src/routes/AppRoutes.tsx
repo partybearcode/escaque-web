@@ -4,9 +4,11 @@ import { Ajustes } from '@/pages/ajustes/Ajustes';
 import { Ayuda } from '@/pages/ayuda/Ayuda';
 import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
 import { ColeccionDetalle } from '@/pages/coleccion/ColeccionDetalle';
+import { EditarColeccion } from '@/pages/coleccion/EditarColeccion';
 import { Explorar } from '@/pages/explorar/Explorar';
 import { Inicio } from '@/pages/inicio/Inicio';
 import { Login } from '@/pages/login/Login';
+import { MisColecciones } from '@/pages/mis-colecciones/MisColecciones';
 import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
 import { Perfil } from '@/pages/perfil/Perfil';
 import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
@@ -31,6 +33,9 @@ export function AppRoutes() {
         </Route>
         <Route element={<RutaPrivada />}>
           <Route path="perfil" element={<Perfil />} />
+          <Route path="mis-colecciones" element={<MisColecciones />} />
+          <Route path="mis-colecciones/nueva" element={<EditarColeccion />} />
+          <Route path="coleccion/:id/editar" element={<EditarColeccion />} />
         </Route>
         <Route path="*" element={<NoEncontrada />} />
       </Route>

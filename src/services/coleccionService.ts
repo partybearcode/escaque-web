@@ -38,6 +38,12 @@ export interface FiltrosColecciones {
   dificultad: Dificultad | '';
 }
 
+export interface DatosColeccion {
+  nombre: string;
+  descripcion: string;
+  publica: boolean;
+}
+
 export function aColeccion(datos: ColeccionApi): Coleccion {
   return {
     id: datos.id,
@@ -74,6 +80,30 @@ export async function leerColeccion(id: number): Promise<Coleccion> {
 export async function leerPuzzles(id: number): Promise<Puzzle[]> {
   const lista = await peticion<PuzzleDeColeccionApi[]>(`/colecciones/${id}/puzzles`);
   return lista.map(({ puzzle }) => puzzle);
+}
+
+export async function misColecciones(pagina = 0, tamano = 12): Promise<Pagina<Coleccion>> {
+  return aPagina(await peticion<PaginaApi<ColeccionApi>>(`/colecciones/mias?page=${pagina}&size=${tamano}`), aColeccion);
+}
+
+export async function crearColeccion(datos: DatosColeccion): Promise<Coleccion> {
+  return aColeccion(await peticion<ColeccionApi>('/colecciones', { metodo: 'POST', cuerpo: datos }));
+}
+
+export async function actualizarColeccion(id: number, datos: DatosColeccion): Promise<Coleccion> {
+  return aColeccion(await peticion<ColeccionApi>(`/colecciones/${id}`, { metodo: 'PUT', cuerpo: datos }));
+}
+
+export async function borrarColeccion(id: number): Promise<void> {
+  return peticion<void>(`/colecciones/${id}`, { metodo: 'DELETE' });
+}
+
+export function anadirPuzzle(coleccionId: number, puzzleId: number): Promise<void> {
+  return peticion<void>(`/colecciones/${coleccionId}/puzzles`, { metodo: 'POST', cuerpo: { puzzleId } });
+}
+
+export function quitarPuzzle(coleccionId: number, puzzleId: number): Promise<void> {
+  return peticion<void>(`/colecciones/${coleccionId}/puzzles/${puzzleId}`, { metodo: 'DELETE' });
 }
 
 export interface PuzzleElegido {
