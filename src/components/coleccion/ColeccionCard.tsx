@@ -14,7 +14,7 @@ export function ColeccionCard({ coleccion, vistaPrevia }: { coleccion: Coleccion
   const { nombreTema } = useTemas();
   const nivel = DIFICULTADES[dificultad];
   const { porcentaje } = progresoColeccion(coleccion);
-  const etiqueta = coleccion.publica ? nombreTema(tema) : 'Privada';
+  const etiqueta = coleccion.local ? 'Solo en este navegador' : coleccion.publica ? nombreTema(tema) : 'Privada';
 
   return (
     <article className={styles.tarjeta}>
