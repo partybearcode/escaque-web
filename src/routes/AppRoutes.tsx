@@ -8,6 +8,7 @@ import { EditarColeccion } from '@/pages/coleccion/EditarColeccion';
 import { Explorar } from '@/pages/explorar/Explorar';
 import { Inicio } from '@/pages/inicio/Inicio';
 import { Login } from '@/pages/login/Login';
+import { ImportarLocal } from '@/pages/mis-colecciones/ImportarLocal';
 import { MisColecciones } from '@/pages/mis-colecciones/MisColecciones';
 import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
 import { Perfil } from '@/pages/perfil/Perfil';
@@ -35,6 +36,7 @@ export function AppRoutes() {
           <Route path="perfil" element={<Perfil />} />
           <Route path="mis-colecciones" element={<MisColecciones />} />
           <Route path="mis-colecciones/nueva" element={<EditarColeccion />} />
+          <Route path="mis-colecciones/importar" element={<ImportarLocal />} />
           <Route path="coleccion/:id/editar" element={<EditarColeccion />} />
         </Route>
         <Route path="*" element={<NoEncontrada />} />
