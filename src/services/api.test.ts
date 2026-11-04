@@ -40,6 +40,23 @@ describe('peticion', () => {
     expect(servidor.estado()).toBe('caido');
   });
 
+  it('usa el mismo ordenador que la página en el puerto 8080', async () => {
+    const fetch = responder(200, []);
+    vi.stubGlobal('fetch', fetch);
+
+    await peticion('/temas');
+    expect(fetch.mock.calls[0][0]).toBe(`http://${window.location.hostname}:8080/api/temas`);
+  });
+
+  it('un error 500 no marca el servidor como caído', async () => {
+    vi.stubGlobal('fetch', responder(200, []));
+    await peticion('/temas');
+    vi.stubGlobal('fetch', responder(500, {}));
+
+    await peticion('/temas').catch(() => null);
+    expect(servidor.estado()).toBe('disponible');
+  });
+
   it('una respuesta 204 no tiene cuerpo', async () => {
     vi.stubGlobal('fetch', responder(204));
     await expect(peticion('/usuarios/me', { metodo: 'DELETE' })).resolves.toBeUndefined();
