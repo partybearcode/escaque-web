@@ -1,0 +1,29 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-divider);
+}
+
+@media (max-width: 760px) {
+  .formulario {
+    gap: var(--space-4);
+  }
+
+  .botones {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .botones > * {
+    flex: 1;
+  }
+}
