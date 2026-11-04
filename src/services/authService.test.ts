@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ErrorApi } from './api';
-import { camposOcupados, entrar, erroresDeCampos, OCUPADO, registrar } from './authService';
+import { camposOcupados, comprobarDisponibilidad, entrar, erroresDeCampos, OCUPADO, registrar } from './authService';
 
 describe('servicio de cuentas', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -42,5 +42,11 @@ describe('servicio de cuentas', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'Email o contraseña incorrectos' }), { status: 401 })));
 
     await expect(entrar('raul@escaque.es', 'mala')).rejects.toMatchObject({ estado: 401 });
+  });
+
+  it('si el servidor no tiene la comprobación de disponibilidad deja seguir', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'No encontrado' }), { status: 404 })));
+
+    await expect(comprobarDisponibilidad({ email: 'raul@escaque.es' })).resolves.toEqual({ emailLibre: true, nombreUsuarioLibre: true });
   });
 });

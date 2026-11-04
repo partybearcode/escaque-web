@@ -52,7 +52,10 @@ export function comprobarDisponibilidad(datos: { email?: string; nombreUsuario?:
   const parametros = new URLSearchParams();
   if (datos.email) parametros.set('email', datos.email);
   if (datos.nombreUsuario) parametros.set('nombreUsuario', datos.nombreUsuario);
-  return peticion<Disponibilidad>(`/auth/disponibilidad?${parametros}`);
+  return peticion<Disponibilidad>(`/auth/disponibilidad?${parametros}`).catch((error: unknown) => {
+    if (error instanceof ErrorApi && error.estado === 404) return { emailLibre: true, nombreUsuarioLibre: true };
+    throw error;
+  });
 }
 
 export async function registrar({ nivelElegido, ...datos }: DatosRegistro): Promise<Acceso> {

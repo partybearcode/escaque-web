@@ -1,6 +1,6 @@
 import { sesionGuardada } from './sesionGuardada';
 
-const URL_API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api';
+const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8080/api`;
 const ESPERA_MAXIMA_MS = 10000;
 
 const MENSAJES_POR_ESTADO: Record<number, string> = {
@@ -89,7 +89,7 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
     throw new ErrorApi('No podemos conectar con el servidor de Escaque. Comprueba tu conexión o inténtalo en un momento.', 0);
   }
 
-  cambiarEstadoServidor(respuesta.status >= 500 ? 'caido' : 'disponible');
+  cambiarEstadoServidor([502, 503, 504].includes(respuesta.status) ? 'caido' : 'disponible');
   if (respuesta.status === 204) return undefined as T;
 
   const datos: unknown = await respuesta.json().catch(() => null);
