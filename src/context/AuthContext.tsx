@@ -13,6 +13,7 @@ interface AuthContextValue {
   iniciarSesion(email: string, contrasena: string, recordar: boolean): Promise<Usuario>;
   registrarse(datos: auth.DatosRegistro): Promise<Usuario>;
   guardarPerfil(cambios: Pick<Usuario, 'nombreUsuario' | 'email' | 'nivelElegido'>): Promise<void>;
+  actualizarMarcador(marcador: Pick<Usuario, 'rating' | 'racha'>): void;
   cerrarSesion(): void;
   eliminarCuenta(): Promise<void>;
 }
@@ -80,6 +81,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(actualizado);
   }, []);
 
+  const actualizarMarcador = useCallback((marcador: Pick<Usuario, 'rating' | 'racha'>) => {
+    setUsuario((actual) => {
+      if (!actual) return actual;
+      const nuevo = { ...actual, ...marcador };
+      sesionGuardada.actualizarUsuario(nuevo);
+      return nuevo;
+    });
+  }, []);
+
   const valor = useMemo(
     () => ({
       usuario,
@@ -89,10 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       iniciarSesion,
       registrarse,
       guardarPerfil,
+      actualizarMarcador,
       cerrarSesion: olvidarSesion,
       eliminarCuenta: usuarios.eliminarCuenta,
     }),
-    [usuario, invitado, sesionCaducada, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, olvidarSesion],
+    [usuario, invitado, sesionCaducada, entrarComoInvitado, iniciarSesion, registrarse, guardarPerfil, actualizarMarcador, olvidarSesion],
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
