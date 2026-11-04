@@ -1,4 +1,6 @@
+import { ColeccionCard } from '@/components/coleccion/ColeccionCard';
 import { ListaColecciones } from '@/components/coleccion/ListaColecciones';
+import rejilla from '@/components/coleccion/RejillaColecciones.module.css';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -6,6 +8,7 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePaginas } from '@/hooks/usePaginas';
 import { misColecciones } from '@/services/coleccionService';
+import { listarColecciones } from '@/services/coleccionesLocales';
 import styles from './MisColecciones.module.css';
 
 const contar = (n: number) => (n === 1 ? '1 colección' : `${n} colecciones`);
@@ -13,6 +16,7 @@ const contar = (n: number) => (n === 1 ? '1 colección' : `${n} colecciones`);
 export function MisColecciones() {
   useDocumentTitle('Mis colecciones');
   const paginas = usePaginas(misColecciones);
+  const locales = listarColecciones();
 
   return (
     <>
@@ -47,6 +51,27 @@ export function MisColecciones() {
             </StateMessage>
           }
         />
+      </section>
+
+      <section className={styles.seccion} aria-labelledby="titulo-locales">
+        <div className={styles.cabecera}>
+          <h2 id="titulo-locales">Solo en este navegador</h2>
+          <ButtonLink to="/mis-colecciones/importar" variant="secundario" icon="subir" pequeno>
+            Importar PGN
+          </ButtonLink>
+        </div>
+        <p className={styles.explicacion}>
+          {contar(locales.length)}. Los PGN que importas no se suben al servidor y no cuentan para tu rating. Si borras los datos del navegador, se pierden.
+        </p>
+        {locales.length > 0 && (
+          <ul className={rejilla.rejilla}>
+            {locales.map((coleccion) => (
+              <li key={coleccion.id}>
+                <ColeccionCard coleccion={coleccion} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <ButtonLink to="/mis-colecciones/nueva" className={styles.flotante} aria-label="Nueva colección">

@@ -168,6 +168,7 @@ function ResultadoIntento({ envio }: { envio: EnvioIntento }) {
   if (envio.estado === 'jugando') return null;
   let texto: ReactNode = null;
   if (envio.estado === 'enviando') texto = 'Guardando el intento en tu cuenta.';
+  if (envio.estado === 'local') texto = 'Esta colección es local: el intento no cuenta para tu rating.';
   if (envio.estado === 'sinCuenta')
     texto = (
       <>

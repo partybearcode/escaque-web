@@ -33,13 +33,13 @@ export function Layout() {
       {!enLinea && (
         <div className={styles.sinConexion} role="status">
           <Icon name="wifiOff" size={18} />
-          Te has quedado sin conexión. Puedes seguir navegando por lo que ya has visto; los cambios se guardan en este equipo.
+          Te has quedado sin conexión. Puedes ver lo que ya habías abierto y jugar las colecciones guardadas en este navegador.
         </div>
       )}
       {enLinea && servidor === 'caido' && (
         <div className={styles.sinConexion} role="alert">
           <Icon name="alert" size={18} />
-          No podemos conectar con el servidor. Puedes seguir resolviendo puzzles, pero no entrar ni guardar cambios en tu cuenta.
+          No podemos conectar con el servidor. Las colecciones guardadas en este navegador siguen funcionando.
           <button type="button" className={styles.reintentar} onClick={reintentar} disabled={reintentando}>
             {reintentando ? 'Comprobando' : 'Reintentar'}
           </button>
