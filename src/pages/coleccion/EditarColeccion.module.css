@@ -1,0 +1,99 @@
+.cargando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 40vh;
+  color: var(--color-text-muted);
+}
+
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.migas a {
+  color: var(--color-gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cabecera {
+  margin-bottom: var(--space-6);
+}
+
+.cabecera h1 {
+  margin-bottom: var(--space-2);
+}
+
+.cabecera p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.distribucion {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) minmax(280px, 480px);
+  align-items: start;
+  gap: var(--space-6) var(--space-7);
+}
+
+.tarjeta {
+  padding: var(--space-6);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.previa {
+  max-width: 320px;
+}
+
+@media (max-width: 1023px) {
+  .distribucion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vista {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .migas,
+  .cabecera {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .tarjeta {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
