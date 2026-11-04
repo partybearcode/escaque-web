@@ -1,6 +1,5 @@
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
-import { buscarColeccion } from '@/data/colecciones';
 import { Logo } from './Logo';
 import styles from './BarraApp.module.css';
 
@@ -22,13 +21,8 @@ const PANTALLAS: Record<string, Pantalla> = {
 
 function pantallaDe(ruta: string): Pantalla {
   const puzzle = matchPath('/puzzle/:coleccionId/:numero', ruta);
-  if (puzzle) {
-    const coleccion = buscarColeccion(Number(puzzle.params.coleccionId));
-    if (!coleccion) return { titulo: 'Puzzle', volver: '/explorar' };
-    return { titulo: `Puzzle ${puzzle.params.numero} de ${coleccion.puzzles.length}`, volver: `/coleccion/${coleccion.id}`, accion: 'ayuda' };
-  }
-  const coleccion = matchPath('/coleccion/:id', ruta);
-  if (coleccion) return { titulo: buscarColeccion(Number(coleccion.params.id))?.nombre ?? 'Colección', volver: '/explorar', accion: 'ayuda' };
+  if (puzzle) return { titulo: `Puzzle ${puzzle.params.numero}`, volver: `/coleccion/${puzzle.params.coleccionId}`, accion: 'ayuda' };
+  if (matchPath('/coleccion/:id', ruta)) return { titulo: 'Colección', volver: '/explorar', accion: 'ayuda' };
   return PANTALLAS[ruta] ?? { titulo: 'Escaque', volver: '/inicio' };
 }
 

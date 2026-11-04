@@ -1,22 +1,31 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Coleccion } from '@/types';
-import { borrarProgreso, guardarUltimo, leerProgreso, marcarResuelto, progresoColeccion } from './progreso';
+import { borrarProgreso, guardarUltimo, leerProgreso, marcarResuelto, progresoColeccion, totalResueltos } from './progreso';
 
 const COLECCION: Coleccion = {
   id: 7,
   nombre: 'Prueba',
   descripcion: '',
-  tema: 'mate_en_1',
-  dificultad: 'facil',
   numPuzzles: 4,
-  puzzles: Array.from({ length: 4 }, () => ({ fen: '8/8/8/8/8/8/8/K6k w - - 0 1', solucion: 'a1a2' })),
+  dificultad: 'facil',
+  tema: 'mate_en_1',
+  ratingMedio: 1000,
+  fenPortada: null,
+  resueltos: null,
+  publica: true,
+  oficial: true,
+  importada: false,
+  autorNombre: null,
+  local: false,
 };
 
 describe('progreso', () => {
   beforeEach(() => localStorage.clear());
 
-  it('empieza vacío', () => {
-    expect(leerProgreso()).toEqual({ resueltos: [], ultimo: null });
+  it('empieza vacío y no falla con datos de la versión anterior', () => {
+    expect(leerProgreso()).toEqual({ resueltos: {}, ultimo: null });
+    localStorage.setItem('escaque.progreso', JSON.stringify({ resueltos: ['1-1'] }));
+    expect(leerProgreso().resueltos).toEqual({});
   });
 
   it('guarda el último puzzle abierto', () => {
@@ -25,14 +34,20 @@ describe('progreso', () => {
   });
 
   it('no repite un puzzle ya resuelto y calcula el porcentaje', () => {
-    marcarResuelto(7, 1);
-    marcarResuelto(7, 1);
-    marcarResuelto(7, 2);
+    marcarResuelto(7, 11);
+    marcarResuelto(7, 11);
+    marcarResuelto(7, 12);
     expect(progresoColeccion(COLECCION)).toEqual({ hechos: 2, total: 4, porcentaje: 50 });
+    expect(totalResueltos()).toBe(2);
+  });
+
+  it('con sesión usa los resueltos que manda el servidor', () => {
+    marcarResuelto(7, 11);
+    expect(progresoColeccion({ ...COLECCION, resueltos: 3 }).hechos).toBe(3);
   });
 
   it('borra todo el progreso', () => {
-    marcarResuelto(7, 1);
+    marcarResuelto(7, 11);
     borrarProgreso();
     expect(progresoColeccion(COLECCION).hechos).toBe(0);
   });

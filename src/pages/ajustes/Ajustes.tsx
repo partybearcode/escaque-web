@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/Switch';
 import { useAjustes } from '@/context/AjustesContext';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { borrarProgreso, leerProgreso } from '@/utils/progreso';
+import { borrarProgreso, totalResueltos } from '@/utils/progreso';
 import styles from './Ajustes.module.css';
 
 export function Ajustes() {
@@ -14,7 +14,7 @@ export function Ajustes() {
   const { ajustes, cambiarAjuste } = useAjustes();
   const { mostrar } = useToast();
   const [confirmar, setConfirmar] = useState(false);
-  const [resueltos, setResueltos] = useState(() => leerProgreso().resueltos.length);
+  const [resueltos, setResueltos] = useState(totalResueltos);
 
   function borrar() {
     borrarProgreso();
@@ -59,8 +59,8 @@ export function Ajustes() {
             Datos en este equipo
           </h2>
           <p className={styles.texto}>
-            Tu progreso se guarda en este navegador: ahora tienes {resueltos} {resueltos === 1 ? 'puzzle resuelto' : 'puzzles resueltos'}. Si lo
-            borras, todas las colecciones vuelven a empezar de cero.
+            Tu progreso se guarda en este navegador: ahora tienes {resueltos} {resueltos === 1 ? 'puzzle resuelto' : 'puzzles resueltos'}. Si lo borras, todas
+            las colecciones vuelven a empezar de cero.
           </p>
           <Button variant="secundario" icon="trash" onClick={() => setConfirmar(true)} disabled={resueltos === 0}>
             Borrar progreso
