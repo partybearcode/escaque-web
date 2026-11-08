@@ -101,12 +101,6 @@
   color: var(--color-text-muted);
 }
 
-.lista {
-  margin: 0;
-  font-family: var(--font-mono);
-  white-space: pre-wrap;
-}
-
 .datos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -249,8 +243,12 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  .mensaje:not(.info) .mensajeTitulo + p {
+  .mensaje:not(.info, .error) .mensajeTitulo + p {
     display: none;
+  }
+
+  .error .mensajeTitulo + p {
+    font-size: 0.9rem;
   }
 
   .final {
@@ -260,10 +258,6 @@
 
   .final > * {
     flex: 1;
-  }
-
-  .acciones {
-    flex-wrap: nowrap;
   }
 
   .acciones > * {
