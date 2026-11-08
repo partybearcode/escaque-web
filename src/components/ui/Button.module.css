@@ -16,6 +16,8 @@
   transition:
     background-color 0.15s,
     border-color 0.15s,
+    box-shadow 0.2s,
+    translate 0.2s,
     transform 0.1s;
 }
 
@@ -36,6 +38,8 @@
 
 .primario:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  box-shadow: 0 6px 16px rgb(31 122 85 / 28%);
+  translate: 0 -1px;
 }
 
 .secundario {

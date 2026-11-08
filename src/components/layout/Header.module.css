@@ -49,6 +49,13 @@
   color: var(--color-text);
 }
 
+.enlace {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.25s;
+}
+
 .activo {
   color: var(--color-text);
   box-shadow: inset 0 -3px 0 var(--color-primary);
