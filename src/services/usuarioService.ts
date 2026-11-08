@@ -68,3 +68,7 @@ export function leerEstadisticas(): Promise<Estadisticas> {
 export function leerLogros(): Promise<Logro[]> {
   return peticion<Logro[]>('/usuarios/me/logros');
 }
+
+export function cambiarContrasena(actual: string, nueva: string): Promise<void> {
+  return peticion<void>('/usuarios/me/contrasena', { metodo: 'PUT', cuerpo: { contrasenaActual: actual, contrasenaNueva: nueva } });
+}

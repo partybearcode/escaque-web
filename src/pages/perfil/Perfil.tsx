@@ -1,5 +1,4 @@
-import { startTransition, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { BotonCerrarSesion } from '@/components/layout/BotonCerrarSesion';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -8,11 +7,11 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
-import { useToast } from '@/context/ToastContext';
 import { DIFICULTADES } from '@/data/dificultades';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { FormularioPerfil } from './FormularioPerfil';
 import { LogrosPerfil } from './LogrosPerfil';
+import { useEliminarCuenta } from './useEliminarCuenta';
 import { ResumenPerfil } from './ResumenPerfil';
 import styles from './Perfil.module.css';
 
@@ -20,30 +19,11 @@ type Dialogo = 'editar' | 'borrar' | null;
 
 export function Perfil() {
   useDocumentTitle('Mi perfil');
-  const { usuario, cerrarSesion, eliminarCuenta } = useAuth();
-  const { mostrar } = useToast();
-  const navigate = useNavigate();
+  const { usuario } = useAuth();
   const [dialogo, setDialogo] = useState<Dialogo>(null);
-  const [borrando, setBorrando] = useState(false);
+  const { eliminar, borrando } = useEliminarCuenta(() => setDialogo(null));
 
   if (!usuario) return null;
-
-  async function borrar() {
-    setBorrando(true);
-    try {
-      await eliminarCuenta();
-      startTransition(() => {
-        navigate('/', { replace: true });
-        cerrarSesion();
-      });
-      mostrar('Tu cuenta se ha eliminado.', 'info');
-    } catch (error) {
-      setDialogo(null);
-      mostrar((error as Error).message, 'error');
-    } finally {
-      setBorrando(false);
-    }
-  }
 
   const nivel = DIFICULTADES[usuario.nivelElegido].nombre;
   const alta = new Date(usuario.creadoEn).toLocaleDateString('es-ES', {
@@ -105,7 +85,7 @@ export function Perfil() {
         mensaje="Perderás tu rating, tu racha y tus logros. Esta acción no se puede deshacer."
         textoConfirmar="Eliminar"
         cargando={borrando}
-        onConfirmar={borrar}
+        onConfirmar={eliminar}
         onCancelar={() => setDialogo(null)}
       />
     </>
