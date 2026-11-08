@@ -18,10 +18,21 @@
 }
 
 .principal > * {
-  animation: entrarPagina 0.3s ease-out both;
+  animation: entrarPagina 0.35s ease-out both;
+}
+
+.conTablero > * {
+  animation-name: aparecerPagina;
 }
 
 @keyframes entrarPagina {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes aparecerPagina {
   from {
     opacity: 0;
   }

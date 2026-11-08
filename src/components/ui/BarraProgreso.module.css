@@ -11,3 +11,15 @@
   border-radius: inherit;
   background: var(--color-gold);
 }
+
+.relleno {
+  transform-origin: left;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: llenar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes llenar {
+  from {
+    transform: scaleX(0);
+  }
+}

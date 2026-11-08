@@ -53,3 +53,22 @@
   background: var(--color-primary-soft);
   color: var(--color-primary-text);
 }
+
+.icono {
+  transition: background-color 0.2s;
+}
+
+.activa .icono {
+  animation: pastilla 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pestana:active .icono {
+  transform: scale(0.92);
+}
+
+@keyframes pastilla {
+  from {
+    transform: scaleX(0.4);
+    opacity: 0.4;
+  }
+}

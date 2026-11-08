@@ -38,6 +38,7 @@ export function ListaColecciones({ paginas, vacio, acciones, cuatro }: ListaCole
   return (
     <>
       <ul className={cuatro ? `${rejilla.rejilla} ${rejilla.cuatro}` : rejilla.rejilla}>
+        {cargando && elementos.length === 0 && Array.from({ length: cuatro ? 4 : 6 }, (_, indice) => <TarjetaEsqueleto key={indice} />)}
         {elementos.map((coleccion) => (
           <li key={coleccion.id} className={rejilla.elemento}>
             <ColeccionCard coleccion={coleccion} />
@@ -59,5 +60,15 @@ export function ListaColecciones({ paginas, vacio, acciones, cuatro }: ListaCole
         )}
       </div>
     </>
+  );
+}
+
+function TarjetaEsqueleto() {
+  return (
+    <li className={rejilla.esqueleto} aria-hidden="true">
+      <span className={rejilla.esqueletoPortada} />
+      <span className={rejilla.esqueletoLinea} />
+      <span className={`${rejilla.esqueletoLinea} ${rejilla.corta}`} />
+    </li>
   );
 }

@@ -45,7 +45,7 @@ export function Layout() {
           </button>
         </div>
       )}
-      <main id="contenido" className={styles.principal} tabIndex={-1}>
+      <main id="contenido" className={pathname.startsWith('/puzzle') ? `${styles.principal} ${styles.conTablero}` : styles.principal} tabIndex={-1}>
         <ErrorBoundary key={pathname}>
           <Outlet />
         </ErrorBoundary>

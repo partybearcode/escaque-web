@@ -69,3 +69,87 @@
 .error {
   color: var(--color-error);
 }
+
+.rejilla > li {
+  animation: entrarTarjeta 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rejilla > li:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.rejilla > li:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.rejilla > li:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.rejilla > li:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.rejilla > li:nth-child(6) {
+  animation-delay: 0.2s;
+}
+
+.rejilla > li:nth-child(n + 7) {
+  animation-delay: 0.24s;
+}
+
+@keyframes entrarTarjeta {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.esqueletoPortada,
+.esqueletoLinea {
+  display: block;
+  background: linear-gradient(90deg, var(--color-surface-high) 25%, var(--color-divider) 50%, var(--color-surface-high) 75%);
+  background-size: 300% 100%;
+  animation: brillar 1.3s ease-in-out infinite;
+}
+
+.esqueletoPortada {
+  height: 168px;
+}
+
+.esqueletoLinea {
+  height: 14px;
+  margin: 0 var(--space-4);
+  border-radius: var(--radius-s);
+}
+
+.corta {
+  width: 50%;
+}
+
+@keyframes brillar {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .esqueletoPortada {
+    height: 96px;
+  }
+}
