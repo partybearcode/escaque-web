@@ -20,7 +20,7 @@ import { FormularioContrasena } from './FormularioContrasena';
 import { SelectorTema } from './SelectorTema';
 import styles from './Ajustes.module.css';
 
-type Dialogo = 'progreso' | 'contrasena' | 'cuenta' | null;
+type Dialogo = 'progreso' | 'contrasena' | 'cuenta' | 'restablecer' | null;
 
 const POSICION_MUESTRA = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
 const VELOCIDADES: { valor: Velocidad; texto: string }[] = [
@@ -31,7 +31,7 @@ const VELOCIDADES: { valor: Velocidad; texto: string }[] = [
 
 export function Ajustes() {
   useDocumentTitle('Ajustes');
-  const { ajustes, cambiarAjuste } = useAjustes();
+  const { ajustes, cambiarAjuste, restablecer } = useAjustes();
   const { usuario } = useAuth();
   const { mostrar } = useToast();
   const [dialogo, setDialogo] = useState<Dialogo>(null);
@@ -44,6 +44,12 @@ export function Ajustes() {
     setResueltos(0);
     setDialogo(null);
     mostrar('Progreso borrado. Las colecciones vuelven a empezar de cero.');
+  }
+
+  function volverAlPrincipio() {
+    restablecer();
+    setDialogo(null);
+    mostrar('Ajustes restablecidos.');
   }
 
   async function descargar() {
@@ -189,9 +195,14 @@ export function Ajustes() {
             Tu progreso se guarda en este navegador: ahora tienes {resueltos} {resueltos === 1 ? 'puzzle resuelto' : 'puzzles resueltos'}. Si lo borras, todas
             las colecciones vuelven a empezar de cero.
           </p>
-          <Button variant="secundario" icon="trash" onClick={() => setDialogo('progreso')} disabled={resueltos === 0}>
-            Borrar progreso
-          </Button>
+          <div className={styles.botones}>
+            <Button variant="secundario" icon="trash" onClick={() => setDialogo('progreso')} disabled={resueltos === 0}>
+              Borrar progreso
+            </Button>
+            <Button variant="fantasma" icon="refresh" onClick={() => setDialogo('restablecer')}>
+              Restablecer ajustes
+            </Button>
+          </div>
         </section>
       </div>
 
@@ -201,6 +212,15 @@ export function Ajustes() {
         mensaje="Se quitarán las marcas de resuelto de todos los puzzles. Esta acción no se puede deshacer."
         textoConfirmar="Borrar"
         onConfirmar={borrar}
+        onCancelar={() => setDialogo(null)}
+      />
+      <ConfirmDialog
+        abierto={dialogo === 'restablecer'}
+        titulo="¿Restablecer los ajustes?"
+        mensaje="Todas las opciones de esta página vuelven a como estaban al principio. Tu progreso no se borra."
+        textoConfirmar="Restablecer"
+        icono="refresh"
+        onConfirmar={volverAlPrincipio}
         onCancelar={() => setDialogo(null)}
       />
       <ConfirmDialog

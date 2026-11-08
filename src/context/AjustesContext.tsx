@@ -21,6 +21,7 @@ interface AjustesContextValue {
   ajustes: Ajustes;
   cambiarAjuste<K extends keyof Ajustes>(clave: K, valor: Ajustes[K]): void;
   alternarModoOscuro(): void;
+  restablecer(): void;
 }
 
 const AjustesContext = createContext<AjustesContextValue | null>(null);
@@ -74,7 +75,9 @@ export function AjustesProvider({ children }: { children: ReactNode }) {
     setAjustes((actuales) => ({ ...actuales, modoOscuro: !actuales.modoOscuro }));
   }, []);
 
-  const valor = useMemo(() => ({ ajustes, cambiarAjuste, alternarModoOscuro }), [ajustes, cambiarAjuste, alternarModoOscuro]);
+  const restablecer = useCallback(() => setAjustes(ajustesDelSistema()), []);
+
+  const valor = useMemo(() => ({ ajustes, cambiarAjuste, alternarModoOscuro, restablecer }), [ajustes, cambiarAjuste, alternarModoOscuro, restablecer]);
 
   return <AjustesContext.Provider value={valor}>{children}</AjustesContext.Provider>;
 }
