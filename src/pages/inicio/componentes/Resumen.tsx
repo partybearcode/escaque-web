@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
+import { useContador } from '@/hooks/useContador';
 import { DIFICULTADES } from '@/data/dificultades';
 import { totalResueltos } from '@/utils/progreso';
 import { textoDias } from '@/utils/tiempo';
@@ -9,7 +10,8 @@ import styles from './Resumen.module.css';
 
 export function Resumen() {
   const { usuario } = useAuth();
-  const resueltos = totalResueltos();
+  const resueltos = useContador(totalResueltos());
+  const rating = useContador(usuario?.rating ?? 0, Math.max(0, (usuario?.rating ?? 0) - 120));
 
   return (
     <section className={styles.resumen} aria-labelledby="titulo-inicio">
@@ -32,7 +34,7 @@ export function Resumen() {
           <dt>Rating</dt>
           <dd className={usuario ? undefined : styles.sinDato}>
             <Icon name="trophy" className={styles.rating} />
-            {usuario ? usuario.rating : 'Sin cuenta'}
+            {usuario ? rating : 'Sin cuenta'}
           </dd>
         </div>
         <div>
