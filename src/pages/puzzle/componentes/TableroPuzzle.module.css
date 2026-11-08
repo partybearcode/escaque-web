@@ -1,0 +1,80 @@
+.tablero {
+  position: relative;
+  border-radius: 10px;
+}
+
+.conCoordenadas {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-rows: auto 16px;
+  column-gap: 4px;
+  row-gap: 4px;
+}
+
+.conCoordenadas > .tablero {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.filas,
+.columnas {
+  display: grid;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.filas {
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-rows: repeat(8, 1fr);
+  place-items: center;
+}
+
+.columnas {
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: repeat(8, 1fr);
+  place-items: center;
+}
+
+.resuelto {
+  animation: brilloAcierto 1.4s ease-out;
+}
+
+.fallo {
+  animation: sacudida 0.4s ease-in-out;
+}
+
+@keyframes brilloAcierto {
+  0% {
+    box-shadow: 0 0 0 0 rgb(46 160 98 / 0%);
+  }
+
+  30% {
+    box-shadow: 0 0 0 10px rgb(46 160 98 / 45%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 24px rgb(46 160 98 / 0%);
+  }
+}
+
+@keyframes sacudida {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  20%,
+  60% {
+    translate: -6px;
+  }
+
+  40%,
+  80% {
+    translate: 6px;
+  }
+}
