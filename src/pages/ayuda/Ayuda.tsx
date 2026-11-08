@@ -46,6 +46,16 @@ const PREGUNTAS = [
     respuesta: 'Tu dispositivo ha perdido internet. Puedes seguir viendo las páginas que ya abriste. Cuando vuelva la conexión el aviso desaparece solo.',
   },
   {
+    pregunta: '¿Qué pasa si me equivoco en un puzzle?',
+    respuesta:
+      'Verás tu jugada un momento marcada en rojo y después la deshacemos para que lo intentes otra vez. La pista va en dos pasos: primero parpadea la pieza que tienes que mover y, si vuelves a pedirla, una flecha marca la jugada.',
+  },
+  {
+    pregunta: '¿Cómo cambio el aspecto del tablero?',
+    respuesta:
+      'En Ajustes, grupo Tablero, eliges entre cinco colores, quitas o pones las coordenadas y los puntos de las jugadas posibles, cambias la velocidad de las piezas y decides si pasar solo al siguiente puzzle.',
+  },
+  {
     pregunta: '¿Puedo instalar Escaque en el móvil?',
     respuesta:
       'Sí. La web es una aplicación progresiva (PWA): en Chrome o Edge abre el menú y elige Instalar aplicación. Se abrirá como una app y las pantallas ya visitadas funcionan sin conexión.',
@@ -154,9 +164,14 @@ export function Ayuda() {
               <li>Toda la web se puede usar con el teclado: Tab para avanzar, Enter para activar y Escape para cerrar los diálogos.</li>
               <li>El enlace Saltar al contenido aparece al pulsar Tab al entrar en cualquier página.</li>
               <li>
-                En <Link to="/ajustes">Ajustes</Link> puedes activar el modo oscuro, el texto grande y reducir las animaciones. En el ordenador, la luna de la
-                cabecera cambia el modo oscuro en un clic.
+                En <Link to="/ajustes">Ajustes</Link> puedes activar el modo oscuro, el texto un 30 % más grande, reducir las animaciones y quitar el sonido o la
+                vibración. En el ordenador, la luna de la cabecera cambia el modo oscuro en un clic.
               </li>
+              <li>
+                Con el lector de pantalla activado, cada jugada y cada casilla que tocas se dice en voz alta, y debajo del tablero puedes escribir la jugada
+                (por ejemplo Cf3 o g1f3) o pedir que te describa la posición.
+              </li>
+              <li>En los puzzles hay atajos: H pide una pista, U deshace, R repite y N pasa al siguiente.</li>
               <li>Los errores de los formularios se indican con texto e icono, no solo con color.</li>
             </ul>
           </section>
