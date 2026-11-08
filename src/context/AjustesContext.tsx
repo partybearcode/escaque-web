@@ -1,4 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { TemaTablero } from '@/components/board/temasTablero';
+
+export type Velocidad = 'lenta' | 'normal' | 'rapida';
 
 export interface Ajustes {
   modoOscuro: boolean;
@@ -7,12 +10,18 @@ export interface Ajustes {
   reducirAnimaciones: boolean;
   sonido: boolean;
   vibracion: boolean;
+  temaTablero: TemaTablero;
+  coordenadas: boolean;
+  mostrarJugadas: boolean;
+  velocidad: Velocidad;
+  siguienteAutomatico: boolean;
 }
 
 interface AjustesContextValue {
   ajustes: Ajustes;
   cambiarAjuste<K extends keyof Ajustes>(clave: K, valor: Ajustes[K]): void;
   alternarModoOscuro(): void;
+  restablecer(): void;
 }
 
 const AjustesContext = createContext<AjustesContextValue | null>(null);
@@ -26,6 +35,11 @@ function ajustesDelSistema(): Ajustes {
     reducirAnimaciones: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     sonido: true,
     vibracion: true,
+    temaTablero: 'escaque',
+    coordenadas: true,
+    mostrarJugadas: true,
+    velocidad: 'normal',
+    siguienteAutomatico: false,
   };
 }
 
@@ -61,7 +75,9 @@ export function AjustesProvider({ children }: { children: ReactNode }) {
     setAjustes((actuales) => ({ ...actuales, modoOscuro: !actuales.modoOscuro }));
   }, []);
 
-  const valor = useMemo(() => ({ ajustes, cambiarAjuste, alternarModoOscuro }), [ajustes, cambiarAjuste, alternarModoOscuro]);
+  const restablecer = useCallback(() => setAjustes(ajustesDelSistema()), []);
+
+  const valor = useMemo(() => ({ ajustes, cambiarAjuste, alternarModoOscuro, restablecer }), [ajustes, cambiarAjuste, alternarModoOscuro, restablecer]);
 
   return <AjustesContext.Provider value={valor}>{children}</AjustesContext.Provider>;
 }
@@ -70,4 +86,8 @@ export function useAjustes(): AjustesContextValue {
   const contexto = useContext(AjustesContext);
   if (!contexto) throw new Error('useAjustes debe usarse dentro de AjustesProvider');
   return contexto;
+}
+
+export function useTemaTablero(): TemaTablero {
+  return useContext(AjustesContext)?.ajustes.temaTablero ?? 'escaque';
 }
