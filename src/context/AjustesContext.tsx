@@ -3,24 +3,34 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 export interface Ajustes {
   modoOscuro: boolean;
   textoGrande: boolean;
+  lectorTablero: boolean;
   reducirAnimaciones: boolean;
+  sonido: boolean;
+  vibracion: boolean;
 }
 
 interface AjustesContextValue {
   ajustes: Ajustes;
-  cambiarAjuste(clave: keyof Ajustes, valor: boolean): void;
+  cambiarAjuste<K extends keyof Ajustes>(clave: K, valor: Ajustes[K]): void;
   alternarModoOscuro(): void;
 }
 
 const AjustesContext = createContext<AjustesContextValue | null>(null);
 const CLAVE = 'escaque.ajustes';
 
-function ajustesIniciales(): Ajustes {
-  const sistema: Ajustes = {
+function ajustesDelSistema(): Ajustes {
+  return {
     modoOscuro: window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
     textoGrande: false,
+    lectorTablero: false,
     reducirAnimaciones: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    sonido: true,
+    vibracion: true,
   };
+}
+
+function ajustesIniciales(): Ajustes {
+  const sistema = ajustesDelSistema();
   try {
     return { ...sistema, ...(JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Ajustes>) };
   } catch {
@@ -36,10 +46,14 @@ export function AjustesProvider({ children }: { children: ReactNode }) {
     html.dataset.theme = ajustes.modoOscuro ? 'dark' : 'light';
     html.dataset.texto = ajustes.textoGrande ? 'grande' : 'normal';
     html.dataset.animaciones = ajustes.reducirAnimaciones ? 'reducidas' : 'normales';
-    localStorage.setItem(CLAVE, JSON.stringify(ajustes));
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(ajustes));
+    } catch {
+      return;
+    }
   }, [ajustes]);
 
-  const cambiarAjuste = useCallback((clave: keyof Ajustes, valor: boolean) => {
+  const cambiarAjuste = useCallback(<K extends keyof Ajustes>(clave: K, valor: Ajustes[K]) => {
     setAjustes((actuales) => ({ ...actuales, [clave]: valor }));
   }, []);
 
