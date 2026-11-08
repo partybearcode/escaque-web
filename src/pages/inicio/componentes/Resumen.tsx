@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { DIFICULTADES } from '@/data/dificultades';
 import { totalResueltos } from '@/utils/progreso';
+import { textoDias } from '@/utils/tiempo';
 import styles from './Resumen.module.css';
 
 export function Resumen() {
@@ -24,7 +25,7 @@ export function Resumen() {
           <dt>Racha</dt>
           <dd>
             <Icon name="fire" className={styles.racha} />
-            {usuario?.racha === 1 ? '1 día' : `${usuario?.racha ?? 0} días`}
+            {textoDias(usuario?.racha ?? 0)}
           </dd>
         </div>
         <div>

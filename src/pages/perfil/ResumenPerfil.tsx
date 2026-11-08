@@ -4,13 +4,14 @@ import { Spinner } from '@/components/ui/Spinner';
 import { StateMessage } from '@/components/ui/StateMessage';
 import { useDatos } from '@/hooks/useDatos';
 import { leerEstadisticas, type Estadisticas } from '@/services/usuarioService';
+import { textoDias } from '@/utils/tiempo';
 import styles from './Perfil.module.css';
 
 function tarjetas(e: Estadisticas): { icono: IconName; etiqueta: string; valor: string; nota: string }[] {
   return [
     { icono: 'trophy', etiqueta: 'Rating', valor: String(e.rating), nota: 'Sube con cada acierto' },
     { icono: 'star', etiqueta: 'Nivel', valor: String(e.nivel), nota: `${e.xp} puntos de experiencia` },
-    { icono: 'fire', etiqueta: 'Racha', valor: `${e.rachaActual} días`, nota: `La mejor: ${e.rachaMaxima} días` },
+    { icono: 'fire', etiqueta: 'Racha', valor: textoDias(e.rachaActual), nota: `La mejor: ${textoDias(e.rachaMaxima)}` },
     { icono: 'checkCircle', etiqueta: 'Aciertos', valor: `${e.porcentajeAcierto} %`, nota: `${e.resueltos} de ${e.intentos} intentos` },
   ];
 }

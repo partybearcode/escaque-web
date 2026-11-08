@@ -68,6 +68,7 @@
 @media (max-width: 760px) {
   .seccion + .seccion {
     margin-top: var(--space-6);
+    padding-bottom: 72px;
   }
 
   .cabecera h2 {
