@@ -10,6 +10,19 @@
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-l);
   background: var(--color-surface);
+  animation: subirGrupo 0.4s ease-out both;
+}
+
+.grupo:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.grupo:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.grupo:nth-child(4) {
+  animation-delay: 0.18s;
 }
 
 .titulo {
@@ -24,6 +37,109 @@
 .texto {
   margin-top: var(--space-3);
   color: var(--color-text-muted);
+}
+
+.muestra {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.muestra .texto {
+  margin: 0;
+}
+
+.lista {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.fila span {
+  flex: 1;
+}
+
+.fila:hover:not(:disabled) {
+  background: var(--color-surface-high);
+}
+
+.fila:hover:not(:disabled) .flecha {
+  translate: 4px;
+}
+
+.fila:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.flecha {
+  color: var(--color-text-muted);
+  transition: translate 0.2s;
+}
+
+.peligro {
+  color: var(--color-error);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@keyframes subirGrupo {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .columnas {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .grupo:nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .grupo:nth-child(2) {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .grupo:nth-child(3) {
+    grid-area: 2 / 1;
+  }
+
+  .grupo:nth-child(4) {
+    grid-area: 3 / 2;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -51,5 +167,9 @@
 
   .titulo {
     margin-top: var(--space-2);
+  }
+
+  .muestra {
+    grid-template-columns: 96px minmax(0, 1fr);
   }
 }
