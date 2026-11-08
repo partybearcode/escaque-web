@@ -1,4 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { TemaTablero } from '@/components/board/temasTablero';
+
+export type Velocidad = 'lenta' | 'normal' | 'rapida';
 
 export interface Ajustes {
   modoOscuro: boolean;
@@ -7,6 +10,11 @@ export interface Ajustes {
   reducirAnimaciones: boolean;
   sonido: boolean;
   vibracion: boolean;
+  temaTablero: TemaTablero;
+  coordenadas: boolean;
+  mostrarJugadas: boolean;
+  velocidad: Velocidad;
+  siguienteAutomatico: boolean;
 }
 
 interface AjustesContextValue {
@@ -26,6 +34,11 @@ function ajustesDelSistema(): Ajustes {
     reducirAnimaciones: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     sonido: true,
     vibracion: true,
+    temaTablero: 'escaque',
+    coordenadas: true,
+    mostrarJugadas: true,
+    velocidad: 'normal',
+    siguienteAutomatico: false,
   };
 }
 
@@ -70,4 +83,8 @@ export function useAjustes(): AjustesContextValue {
   const contexto = useContext(AjustesContext);
   if (!contexto) throw new Error('useAjustes debe usarse dentro de AjustesProvider');
   return contexto;
+}
+
+export function useTemaTablero(): TemaTablero {
+  return useContext(AjustesContext)?.ajustes.temaTablero ?? 'escaque';
 }
