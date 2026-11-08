@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MiniTablero } from '@/components/board/MiniTablero';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ControlSegmentado } from '@/components/ui/ControlSegmentado';
 import { Modal } from '@/components/ui/Modal';
 import { Switch } from '@/components/ui/Switch';
-import { useAjustes } from '@/context/AjustesContext';
+import { useAjustes, type Velocidad } from '@/context/AjustesContext';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -15,9 +17,17 @@ import { borrarProgreso, totalResueltos } from '@/utils/progreso';
 import { decir, reproducir, vibrar } from '@/utils/sonidos';
 import { FilaAccion } from './FilaAccion';
 import { FormularioContrasena } from './FormularioContrasena';
+import { SelectorTema } from './SelectorTema';
 import styles from './Ajustes.module.css';
 
 type Dialogo = 'progreso' | 'contrasena' | 'cuenta' | null;
+
+const POSICION_MUESTRA = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
+const VELOCIDADES: { valor: Velocidad; texto: string }[] = [
+  { valor: 'lenta', texto: 'Lenta' },
+  { valor: 'normal', texto: 'Normal' },
+  { valor: 'rapida', texto: 'Rápida' },
+];
 
 export function Ajustes() {
   useDocumentTitle('Ajustes');
@@ -106,6 +116,45 @@ export function Ajustes() {
               cambiarAjuste('vibracion', valor);
               if (valor) vibrar(80);
             }}
+          />
+        </section>
+
+        <section className={styles.grupo} aria-labelledby="titulo-tablero">
+          <h2 id="titulo-tablero" className={styles.titulo}>
+            Tablero
+          </h2>
+          <div className={styles.muestra}>
+            <MiniTablero fen={POSICION_MUESTRA} />
+            <p className={styles.texto}>Así se verá el tablero en los puzzles y en las tarjetas.</p>
+          </div>
+          <SelectorTema valor={ajustes.temaTablero} onCambiar={(tema) => cambiarAjuste('temaTablero', tema)} />
+          <Switch
+            label="Coordenadas"
+            icono="grid"
+            descripcion="Letras y números en el borde del tablero."
+            activado={ajustes.coordenadas}
+            onCambiar={(valor) => cambiarAjuste('coordenadas', valor)}
+          />
+          <Switch
+            label="Marcar jugadas posibles"
+            icono="bulb"
+            descripcion="Puntos en las casillas a las que puede ir la pieza que tocas."
+            activado={ajustes.mostrarJugadas}
+            onCambiar={(valor) => cambiarAjuste('mostrarJugadas', valor)}
+          />
+          <ControlSegmentado
+            label="Velocidad de las piezas"
+            descripcion="Lo que tarda una pieza en moverse."
+            opciones={VELOCIDADES}
+            valor={ajustes.velocidad}
+            onCambiar={(valor) => cambiarAjuste('velocidad', valor)}
+          />
+          <Switch
+            label="Pasar solo al siguiente"
+            icono="skip"
+            descripcion="Al resolver un puzzle, abre el siguiente a los 3 segundos."
+            activado={ajustes.siguienteAutomatico}
+            onCambiar={(valor) => cambiarAjuste('siguienteAutomatico', valor)}
           />
         </section>
 
