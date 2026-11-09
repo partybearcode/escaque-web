@@ -10,7 +10,7 @@ html {
 }
 
 html[data-texto='grande'] {
-  font-size: 118.75%;
+  font-size: 130%;
 }
 
 html[data-theme='dark'] {
@@ -100,5 +100,16 @@ html[data-animaciones='reducidas'] *::after {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pulsoPista {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.25);
   }
 }

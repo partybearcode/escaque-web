@@ -7,8 +7,3 @@ export function RutaPrivada() {
   if (!usuario) return <Navigate to="/login" replace state={{ desde: pathname, motivo: 'privada' }} />;
   return <Outlet />;
 }
-
-export function RutaInvitado() {
-  const { usuario } = useAuth();
-  return usuario ? <Navigate to="/perfil" replace /> : <Outlet />;
-}

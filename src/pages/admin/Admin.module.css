@@ -1,0 +1,60 @@
+.cabecera {
+  margin-bottom: var(--space-6);
+}
+
+.cabecera h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.cabecera p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+
+.cabeceraLista {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cabeceraLista h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.cuenta {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .cabecera h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .cabecera {
+    margin-bottom: var(--space-4);
+  }
+
+  .lista {
+    margin-top: var(--space-6);
+  }
+}

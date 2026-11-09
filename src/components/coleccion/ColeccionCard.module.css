@@ -7,7 +7,9 @@
   border-radius: var(--radius-l);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .tarjeta:hover {
@@ -29,6 +31,8 @@
 }
 
 .tablero {
+  display: grid;
+  place-items: center;
   width: 136px;
 }
 
@@ -102,6 +106,26 @@
   display: none;
 }
 
+@media (min-width: 561px) and (max-width: 1023px) {
+  .tarjeta {
+    flex-direction: row;
+  }
+
+  .portada {
+    flex: none;
+    width: 148px;
+    height: auto;
+  }
+
+  .tablero {
+    width: 116px;
+  }
+
+  .cuerpo {
+    min-width: 0;
+  }
+}
+
 @media (max-width: 560px) {
   .tarjeta {
     flex-direction: row;
@@ -159,4 +183,12 @@
     margin: 0 var(--space-3);
     color: var(--color-text-muted);
   }
+}
+
+.tablero {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarjeta:hover .tablero {
+  transform: scale(1.06) rotate(-1.5deg);
 }

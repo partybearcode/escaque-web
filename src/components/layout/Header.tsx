@@ -5,7 +5,9 @@ import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { useAjustes } from '@/context/AjustesContext';
 import { DIFICULTADES } from '@/data/dificultades';
+import { BotonCerrarSesion } from './BotonCerrarSesion';
 import { Logo } from './Logo';
+import { textoDias } from '@/utils/tiempo';
 import styles from './Header.module.css';
 
 const claseEnlace = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.enlace} ${styles.activo}` : styles.enlace);
@@ -14,9 +16,10 @@ export function Header() {
   const { usuario } = useAuth();
   const { ajustes, alternarModoOscuro } = useAjustes();
 
-  const enlaces = [
+  const enlaces: { to: string; texto: string; corto?: string }[] = [
     { to: '/inicio', texto: 'Inicio' },
     { to: '/explorar', texto: 'Explorar' },
+    { to: '/mis-colecciones', texto: 'Mis colecciones', corto: 'Colecciones' },
     ...(usuario ? [{ to: '/perfil', texto: 'Perfil' }] : []),
     { to: '/ayuda', texto: 'Ayuda' },
   ];
@@ -29,10 +32,17 @@ export function Header() {
         </Link>
 
         <ul className={styles.enlaces}>
-          {enlaces.map(({ to, texto }) => (
+          {enlaces.map(({ to, texto, corto }) => (
             <li key={to}>
               <NavLink to={to} className={claseEnlace}>
-                {texto}
+                {corto ? (
+                  <>
+                    <span className={styles.largo}>{texto}</span>
+                    <span className={styles.corto}>{corto}</span>
+                  </>
+                ) : (
+                  texto
+                )}
               </NavLink>
             </li>
           ))}
@@ -42,7 +52,7 @@ export function Header() {
           {usuario && (
             <div className={styles.datos}>
               <span className={styles.racha} title="Racha de días seguidos">
-                <Icon name="fire" size={18} /> {usuario.racha} días
+                <Icon name="fire" size={18} /> {textoDias(usuario.racha)}
               </span>
               <span className={styles.nivel}>
                 <Icon name="star" size={16} /> Nivel {DIFICULTADES[usuario.nivelElegido].nombre.toLowerCase()}
@@ -62,10 +72,13 @@ export function Header() {
             <Icon name="settings" />
           </NavLink>
           {usuario ? (
-            <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
-              <Avatar nombre={usuario.nombreUsuario} />
-              <span>{usuario.nombreUsuario}</span>
-            </NavLink>
+            <>
+              <NavLink to="/perfil" className={styles.usuario} aria-label={`Mi perfil, ${usuario.nombreUsuario}`}>
+                <Avatar nombre={usuario.nombreUsuario} />
+                <span>{usuario.nombreUsuario}</span>
+              </NavLink>
+              <BotonCerrarSesion soloIcono className={`${styles.botonIcono} ${styles.salir}`} />
+            </>
           ) : (
             <div className={styles.cuenta}>
               <ButtonLink to="/login" variant="secundario" pequeno>

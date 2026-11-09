@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
+import { useEstadoServidor } from '@/hooks/useEstadoServidor';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { comprobarServidor } from '@/services/api';
 import { BarraApp } from './BarraApp';
 import { BarraInferior } from './BarraInferior';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -10,7 +13,15 @@ import styles from './Layout.module.css';
 
 export function Layout() {
   const enLinea = useOnlineStatus();
+  const servidor = useEstadoServidor();
+  const [reintentando, setReintentando] = useState(false);
   const { pathname } = useLocation();
+
+  async function reintentar() {
+    setReintentando(true);
+    await comprobarServidor();
+    setReintentando(false);
+  }
 
   return (
     <div className={styles.app}>
@@ -22,10 +33,19 @@ export function Layout() {
       {!enLinea && (
         <div className={styles.sinConexion} role="status">
           <Icon name="wifiOff" size={18} />
-          Te has quedado sin conexión. Puedes seguir navegando por lo que ya has visto; los cambios se guardan en este equipo.
+          Te has quedado sin conexión. Puedes ver lo que ya habías abierto y jugar las colecciones guardadas en este navegador.
         </div>
       )}
-      <main id="contenido" className={styles.principal} tabIndex={-1}>
+      {enLinea && servidor === 'caido' && (
+        <div className={styles.sinConexion} role="alert">
+          <Icon name="alert" size={18} />
+          No podemos conectar con el servidor. Las colecciones guardadas en este navegador siguen funcionando.
+          <button type="button" className={styles.reintentar} onClick={reintentar} disabled={reintentando}>
+            {reintentando ? 'Comprobando' : 'Reintentar'}
+          </button>
+        </div>
+      )}
+      <main id="contenido" className={pathname.startsWith('/puzzle') ? `${styles.principal} ${styles.conTablero}` : styles.principal} tabIndex={-1}>
         <ErrorBoundary key={pathname}>
           <Outlet />
         </ErrorBoundary>

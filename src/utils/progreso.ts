@@ -3,19 +3,17 @@ import type { Coleccion } from '@/types';
 const CLAVE = 'escaque.progreso';
 
 export interface Progreso {
-  resueltos: string[];
+  resueltos: Record<string, number[]>;
   ultimo: { coleccionId: number; numero: number } | null;
 }
 
-const VACIO: Progreso = { resueltos: [], ultimo: null };
-
-export function clavePuzzle(coleccionId: number, numero: number): string {
-  return `${coleccionId}-${numero}`;
-}
+const VACIO: Progreso = { resueltos: {}, ultimo: null };
 
 export function leerProgreso(): Progreso {
   try {
-    return { ...VACIO, ...(JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Progreso>) };
+    const datos = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Progreso>;
+    const resueltos = datos.resueltos && !Array.isArray(datos.resueltos) ? datos.resueltos : {};
+    return { resueltos, ultimo: datos.ultimo ?? null };
   } catch {
     return VACIO;
   }
@@ -29,17 +27,25 @@ export function guardarUltimo(coleccionId: number, numero: number) {
   guardar({ ...leerProgreso(), ultimo: { coleccionId, numero } });
 }
 
-export function marcarResuelto(coleccionId: number, numero: number) {
+export function resueltosEn(coleccionId: number): number[] {
+  return leerProgreso().resueltos[coleccionId] ?? [];
+}
+
+export function totalResueltos(): number {
+  return new Set(Object.values(leerProgreso().resueltos).flat()).size;
+}
+
+export function marcarResuelto(coleccionId: number, puzzleId: number) {
   const progreso = leerProgreso();
-  const clave = clavePuzzle(coleccionId, numero);
-  if (!progreso.resueltos.includes(clave)) guardar({ ...progreso, resueltos: [...progreso.resueltos, clave] });
+  const actuales = progreso.resueltos[coleccionId] ?? [];
+  if (actuales.includes(puzzleId)) return;
+  guardar({ ...progreso, resueltos: { ...progreso.resueltos, [coleccionId]: [...actuales, puzzleId] } });
 }
 
 export function progresoColeccion(coleccion: Coleccion): { hechos: number; total: number; porcentaje: number } {
-  const { resueltos } = leerProgreso();
-  const total = coleccion.puzzles.length;
-  const hechos = coleccion.puzzles.filter((_, i) => resueltos.includes(clavePuzzle(coleccion.id, i + 1))).length;
-  return { hechos, total, porcentaje: Math.round((hechos / total) * 100) };
+  const total = coleccion.numPuzzles;
+  const hechos = Math.min(total, coleccion.resueltos ?? resueltosEn(coleccion.id).length);
+  return { hechos, total, porcentaje: total ? Math.round((hechos / total) * 100) : 0 };
 }
 
 export function borrarProgreso() {

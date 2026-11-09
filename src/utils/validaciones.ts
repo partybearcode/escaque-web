@@ -1,5 +1,5 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NOMBRE_USUARIO = /^[a-z0-9_.]{3,30}$/;
+const NOMBRE_USUARIO = /^[a-z0-9_]{3,30}$/;
 
 export function validarEmail(valor: string): string | undefined {
   if (!valor.trim()) return 'Escribe tu correo';
@@ -10,13 +10,14 @@ export function validarEmail(valor: string): string | undefined {
 export function validarNombreUsuario(valor: string): string | undefined {
   if (!valor) return 'Escribe un nombre de usuario';
   if (valor.length < 3) return 'Mínimo 3 caracteres';
-  if (!NOMBRE_USUARIO.test(valor)) return 'Solo minúsculas, números, punto y guion bajo';
+  if (!NOMBRE_USUARIO.test(valor)) return 'Solo minúsculas, números y guion bajo';
   return undefined;
 }
 
 export function validarContrasena(valor: string): string | undefined {
   if (!valor) return 'Escribe una contraseña';
   if (valor.length < 8) return 'Mínimo 8 caracteres';
+  if (valor.length > 72) return 'Máximo 72 caracteres';
   if (!/[a-zA-Z]/.test(valor) || !/\d/.test(valor)) return 'Usa al menos una letra y un número';
   return undefined;
 }
@@ -57,7 +58,7 @@ export function mascaraNombreUsuario(valor: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9_.]/g, '')
+    .replace(/[^a-z0-9_]/g, '')
     .slice(0, 30);
 }
 

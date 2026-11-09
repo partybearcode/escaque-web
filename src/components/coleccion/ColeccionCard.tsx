@@ -4,32 +4,36 @@ import { Badge } from '@/components/ui/Badge';
 import { BarraProgreso } from '@/components/ui/BarraProgreso';
 import { Icon } from '@/components/ui/Icon';
 import { DIFICULTADES } from '@/data/dificultades';
-import { nombreTema } from '@/data/colecciones';
+import { useTemas } from '@/hooks/useTemas';
 import type { Coleccion } from '@/types';
 import { progresoColeccion } from '@/utils/progreso';
 import styles from './ColeccionCard.module.css';
 
-export function ColeccionCard({ coleccion }: { coleccion: Coleccion }) {
-  const { id, nombre, descripcion, puzzles, numPuzzles, dificultad, tema } = coleccion;
+export function ColeccionCard({ coleccion, vistaPrevia }: { coleccion: Coleccion; vistaPrevia?: boolean }) {
+  const { id, nombre, descripcion, numPuzzles, dificultad, tema, fenPortada } = coleccion;
+  const { nombreTema } = useTemas();
   const nivel = DIFICULTADES[dificultad];
   const { porcentaje } = progresoColeccion(coleccion);
+  const etiqueta = coleccion.local ? 'Solo en este navegador' : coleccion.publica ? nombreTema(tema) : 'Privada';
 
   return (
     <article className={styles.tarjeta}>
       <div className={styles.portada}>
-        <div className={styles.tablero}>
-          <MiniTablero fen={puzzles[0].fen} />
-        </div>
+        <div className={styles.tablero}>{fenPortada ? <MiniTablero fen={fenPortada} /> : <Icon name="grid" size={48} />}</div>
       </div>
       <div className={styles.cuerpo}>
         <div className={styles.insignias}>
           <Badge tono={nivel.tono}>{nivel.nombre}</Badge>
-          <Badge>{nombreTema(tema)}</Badge>
+          {etiqueta && <Badge>{etiqueta}</Badge>}
         </div>
         <h3 className={styles.titulo}>
-          <Link to={`/coleccion/${id}`} className={styles.enlace}>
-            {nombre}
-          </Link>
+          {vistaPrevia ? (
+            nombre
+          ) : (
+            <Link to={`/coleccion/${id}`} className={styles.enlace}>
+              {nombre}
+            </Link>
+          )}
         </h3>
         <p className={styles.descripcion}>{descripcion}</p>
         <div className={styles.meta}>
@@ -41,7 +45,7 @@ export function ColeccionCard({ coleccion }: { coleccion: Coleccion }) {
         </div>
         <BarraProgreso valor={porcentaje} etiqueta={`Progreso en ${nombre}`} />
         <p className={styles.resumenMovil}>
-          {numPuzzles} puzzles - {nombreTema(tema)}
+          {numPuzzles} puzzles{etiqueta && ` - ${etiqueta}`}
         </p>
         <p className={styles.estadoMovil}>
           <Badge tono={nivel.tono}>{nivel.nombre}</Badge>

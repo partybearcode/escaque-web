@@ -101,12 +101,6 @@
   color: var(--color-text-muted);
 }
 
-.lista {
-  margin: 0;
-  font-family: var(--font-mono);
-  white-space: pre-wrap;
-}
-
 .datos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -249,8 +243,12 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  .mensaje:not(.info) .mensajeTitulo + p {
+  .mensaje:not(.info, .error) .mensajeTitulo + p {
     display: none;
+  }
+
+  .error .mensajeTitulo + p {
+    font-size: 0.9rem;
   }
 
   .final {
@@ -260,10 +258,6 @@
 
   .final > * {
     flex: 1;
-  }
-
-  .acciones {
-    flex-wrap: nowrap;
   }
 
   .acciones > * {
@@ -293,5 +287,94 @@
 
   .acciones svg {
     display: none;
+  }
+}
+
+.resultado {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-high);
+  font-size: 0.95rem;
+}
+
+.resultado > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-gold);
+}
+
+.marcador {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.marcador div {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-high);
+}
+
+.marcador dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.marcador dd {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.marcador .oro {
+  color: var(--color-gold);
+}
+
+.marcador .verde {
+  color: var(--color-primary-text);
+}
+
+.soloMovilDato {
+  display: none;
+}
+
+.racha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-m);
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) and (min-height: 860px) {
+  .soloMovilDato {
+    display: block;
+  }
+
+  .racha {
+    display: none;
+  }
+
+  .marcador div {
+    text-align: center;
+  }
+
+  .marcador dt {
+    justify-content: center;
   }
 }

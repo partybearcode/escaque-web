@@ -41,11 +41,19 @@
   color: var(--color-text-muted);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .enlace:hover {
   background: var(--color-surface-high);
   color: var(--color-text);
+}
+
+.enlace {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.25s;
 }
 
 .activo {
@@ -121,13 +129,46 @@
   background: var(--color-surface-high);
 }
 
+.corto {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .datos {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .largo {
+    display: none;
+  }
+
+  .corto {
+    display: inline;
+  }
+}
+
 @media (max-width: 1023px) {
+  .usuario > span:last-child {
+    display: none;
+  }
+
   .barra {
-    gap: var(--space-3);
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+  }
+
+  .enlaces {
+    gap: 0;
   }
 
   .enlace {
     padding: 0 var(--space-2);
+  }
+
+  .salir {
+    display: none;
   }
 
   .datos {
@@ -137,6 +178,49 @@
 
 @media (max-width: 900px) {
   .cuenta .soloAncho {
+    display: none;
+  }
+}
+
+@media (max-width: 1430px) {
+  html[data-texto='grande'] .datos,
+  html[data-texto='grande'] .largo {
+    display: none;
+  }
+
+  html[data-texto='grande'] .corto {
+    display: inline;
+  }
+}
+
+@media (max-width: 1330px) {
+  html[data-texto='grande'] .usuario > span:last-child,
+  html[data-texto='grande'] .salir {
+    display: none;
+  }
+
+  html[data-texto='grande'] .barra {
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+  }
+
+  html[data-texto='grande'] .enlaces {
+    gap: 0;
+  }
+
+  html[data-texto='grande'] .enlace {
+    padding: 0 var(--space-2);
+  }
+}
+
+@media (max-width: 1170px) {
+  html[data-texto='grande'] .cuenta .soloAncho {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  html[data-texto='grande'] .marca > span > span {
     display: none;
   }
 }

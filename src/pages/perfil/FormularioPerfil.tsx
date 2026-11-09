@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useForm, type Errores } from '@/hooks/useForm';
 import type { Dificultad } from '@/types';
-import { ErrorCuenta } from '@/utils/cuentasLocales';
+import { erroresDeCampos } from '@/services/authService';
 import { mascaraEmail, mascaraNombreUsuario, sinVacios, validarEmail, validarNombreUsuario } from '@/utils/validaciones';
 import styles from './Perfil.module.css';
 
@@ -27,14 +27,16 @@ export function FormularioPerfil({ alGuardar }: { alGuardar(): void }) {
     inicial: { nombreUsuario: usuario!.nombreUsuario, email: usuario!.email, nivelElegido: usuario!.nivelElegido },
     validar,
     mascaras: { nombreUsuario: mascaraNombreUsuario, email: mascaraEmail },
-    alEnviar(valores) {
+    async alEnviar(valores) {
       try {
-        guardarPerfil({ ...valores, nivelElegido: valores.nivelElegido as Dificultad });
+        await guardarPerfil({ ...valores, nivelElegido: valores.nivelElegido as Dificultad });
         mostrar('Datos guardados.');
         alGuardar();
       } catch (error) {
-        if (error instanceof ErrorCuenta && error.campo) form.setErroresServidor({ [error.campo]: error.message });
-        mostrar('No se han guardado los cambios. Revisa los campos marcados.', 'error');
+        const errores = erroresDeCampos(error);
+        form.setErroresServidor(errores);
+        const mensaje = Object.keys(errores).length > 0 ? 'No se han guardado los cambios. Revisa los campos marcados.' : (error as Error).message;
+        mostrar(mensaje, 'error');
       }
     },
   });
@@ -82,7 +84,7 @@ export function FormularioPerfil({ alGuardar }: { alGuardar(): void }) {
         onChange={form.cambiar}
       />
       <div className={styles.acciones}>
-        <Button type="submit" icon="check" disabled={sinCambios}>
+        <Button type="submit" icon="check" disabled={sinCambios} cargando={form.enviando}>
           Guardar cambios
         </Button>
         {sinCambios && <span className={styles.nota}>No hay cambios por guardar.</span>}

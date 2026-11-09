@@ -1,110 +1,282 @@
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MiniTablero } from '@/components/board/MiniTablero';
+import { AnadirPuzzles } from '@/components/coleccion/AnadirPuzzles';
 import { Badge } from '@/components/ui/Badge';
 import { BarraProgreso } from '@/components/ui/BarraProgreso';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
+import { Modal } from '@/components/ui/Modal';
+import { Spinner } from '@/components/ui/Spinner';
 import { StateMessage } from '@/components/ui/StateMessage';
-import { buscarColeccion, nombreTema } from '@/data/colecciones';
-import { DIFICULTADES } from '@/data/dificultades';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { DIFICULTADES, dificultadDeRating } from '@/data/dificultades';
+import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useTemas } from '@/hooks/useTemas';
+import { borrarColeccion, leerColeccion, leerPuzzles, quitarPuzzle } from '@/services/coleccionService';
+import type { Coleccion, Puzzle } from '@/types';
 import { textoTurno, turnoDe } from '@/utils/ajedrez';
-import { clavePuzzle, leerProgreso, progresoColeccion } from '@/utils/progreso';
+import { progresoColeccion, resueltosEn } from '@/utils/progreso';
 import styles from './ColeccionDetalle.module.css';
 
-export function ColeccionDetalle() {
-  const coleccion = buscarColeccion(Number(useParams().id));
-  useDocumentTitle(coleccion?.nombre ?? 'Colección no encontrada');
+const POR_PAGINA = 30;
 
-  if (!coleccion) {
+type Dialogo = 'anadir' | 'borrar' | null;
+
+export function ColeccionDetalle() {
+  const id = Number(useParams().id);
+  const cargar = useCallback(() => Promise.all([leerColeccion(id), leerPuzzles(id)]), [id]);
+  const { datos, error, cargando, recargar } = useDatos(cargar);
+  useDocumentTitle(datos?.[0].nombre ?? 'Colección');
+
+  if (cargando) {
+    return (
+      <div className={styles.cargando} role="status">
+        <Spinner /> Cargando la colección
+      </div>
+    );
+  }
+
+  if (error || !datos) {
     return (
       <StateMessage
         icono="search"
-        titulo="No encontramos esa colección"
+        titulo="No hemos podido abrir esta colección"
         nivelTitulo={1}
         accion={
-          <ButtonLink to="/explorar" icon="back">
-            Volver a explorar
-          </ButtonLink>
+          <div className={styles.accionesEstado}>
+            <Button variant="secundario" icon="refresh" onClick={recargar}>
+              Reintentar
+            </Button>
+            <ButtonLink to="/explorar" icon="back">
+              Volver a explorar
+            </ButtonLink>
+          </div>
         }
       >
-        Puede que el enlace esté mal escrito o que la colección ya no exista.
+        {error}
       </StateMessage>
     );
   }
 
-  const nivel = DIFICULTADES[coleccion.dificultad];
-  const { resueltos } = leerProgreso();
-  const estaResuelto = (numero: number) => resueltos.includes(clavePuzzle(coleccion.id, numero));
-  const { hechos, total, porcentaje } = progresoColeccion(coleccion);
-  const siguiente = coleccion.puzzles.findIndex((_, i) => !estaResuelto(i + 1)) + 1 || 1;
+  return <Detalle key={id} coleccion={datos[0]} puzzles={datos[1]} />;
+}
+
+function Detalle({ coleccion: inicial, puzzles: iniciales }: { coleccion: Coleccion; puzzles: Puzzle[] }) {
+  const { usuario } = useAuth();
+  const { mostrar } = useToast();
+  const { nombreTema } = useTemas();
+  const navigate = useNavigate();
+  const [coleccion, setColeccion] = useState(inicial);
+  const [puzzles, setPuzzles] = useState(iniciales);
+  const [visibles, setVisibles] = useState(POR_PAGINA);
+  const [dialogo, setDialogo] = useState<Dialogo>(null);
+  const [borrando, setBorrando] = useState(false);
+  const [quitando, setQuitando] = useState<Puzzle | null>(null);
+
+  const esMia = coleccion.local || (!coleccion.oficial && Boolean(usuario) && usuario?.nombreUsuario === coleccion.autorNombre);
+  const editable = esMia && !coleccion.local;
+  const ratingMedio = puzzles.length ? Math.round(puzzles.reduce((suma, p) => suma + p.rating, 0) / puzzles.length) : 0;
+  const nivel = DIFICULTADES[puzzles.length ? dificultadDeRating(ratingMedio) : coleccion.dificultad];
+  const resueltos = resueltosEn(coleccion.id);
+  const { hechos, porcentaje } = progresoColeccion({
+    ...coleccion,
+    numPuzzles: puzzles.length,
+  });
+  const siguiente = puzzles.findIndex((p) => !resueltos.includes(p.id)) + 1 || 1;
+  const vuelta = coleccion.local || esMia ? '/mis-colecciones' : '/explorar';
+
+  async function borrar() {
+    setBorrando(true);
+    try {
+      await borrarColeccion(coleccion.id);
+      mostrar(`Colección "${coleccion.nombre}" eliminada.`);
+      navigate('/mis-colecciones', { replace: true });
+    } catch (e) {
+      setBorrando(false);
+      setDialogo(null);
+      mostrar(e instanceof Error ? e.message : 'No se ha podido borrar la colección.', 'error');
+    }
+  }
+
+  async function quitar() {
+    if (!quitando) return;
+    try {
+      await quitarPuzzle(coleccion.id, quitando.id);
+      setPuzzles((lista) => lista.filter((p) => p.id !== quitando.id));
+      setColeccion((actual) => ({
+        ...actual,
+        numPuzzles: actual.numPuzzles - 1,
+      }));
+      mostrar('Puzzle quitado de la colección.', 'info');
+    } catch (e) {
+      mostrar(e instanceof Error ? e.message : 'No se ha podido quitar el puzzle.', 'error');
+    } finally {
+      setQuitando(null);
+    }
+  }
+
+  function anadido(puzzle: Puzzle) {
+    setPuzzles((lista) => [...lista, puzzle]);
+    setColeccion((actual) => ({
+      ...actual,
+      numPuzzles: actual.numPuzzles + 1,
+      fenPortada: actual.fenPortada ?? puzzle.fen,
+    }));
+  }
 
   return (
     <>
       <nav aria-label="Ruta" className={styles.migas}>
-        <Link to="/explorar">Explorar</Link>
+        <Link to={vuelta}>{vuelta === '/explorar' ? 'Explorar' : 'Mis colecciones'}</Link>
         <Icon name="chevron" size={18} />
         <span aria-current="page">{coleccion.nombre}</span>
       </nav>
 
       <section className={styles.cabecera}>
-        <div className={styles.portada}>
-          <MiniTablero fen={coleccion.puzzles[0].fen} />
-        </div>
+        <div className={styles.portada}>{coleccion.fenPortada ? <MiniTablero fen={coleccion.fenPortada} /> : <Icon name="grid" size={56} />}</div>
         <div className={styles.info}>
           <div className={styles.insignias}>
             <Badge tono={nivel.tono}>{nivel.nombre}</Badge>
-            <Badge>{nombreTema(coleccion.tema)}</Badge>
+            {coleccion.tema && <Badge>{nombreTema(coleccion.tema)}</Badge>}
+            {coleccion.local && <Badge tono="dorado">Solo en este navegador</Badge>}
+            {!coleccion.local && !coleccion.publica && (
+              <Badge tono="dorado">
+                <Icon name="star" size={14} /> {esMia ? 'Privada - solo tú' : 'Privada'}
+              </Badge>
+            )}
           </div>
           <h1 className={styles.titulo}>{coleccion.nombre}</h1>
-          <p className={styles.descripcion}>{coleccion.descripcion}</p>
+          {coleccion.descripcion && <p className={styles.descripcion}>{coleccion.descripcion}</p>}
           <p className={styles.meta}>
-            {coleccion.numPuzzles} puzzles en la colección completa. En esta versión puedes resolver los {total} primeros.
+            {puzzles.length} puzzles. Rating medio {ratingMedio || 'sin datos'}.
+            {coleccion.oficial ? ' Colección oficial de Escaque.' : coleccion.autorNombre ? ` Creada por ${coleccion.autorNombre}.` : ''}
           </p>
-          <div className={styles.progreso}>
-            <BarraProgreso valor={porcentaje} etiqueta="Puzzles resueltos" />
-            <span>
-              {hechos} de {total} resueltos
-            </span>
+          {puzzles.length > 0 && (
+            <div className={styles.progreso}>
+              <BarraProgreso valor={porcentaje} etiqueta="Puzzles resueltos" />
+              <span>
+                {hechos} de {puzzles.length} resueltos
+              </span>
+            </div>
+          )}
+          <div className={styles.botones}>
+            {puzzles.length > 0 && (
+              <ButtonLink to={`/puzzle/${coleccion.id}/${siguiente}`} icon="play" className={styles.empezar}>
+                {hechos > 0 && hechos < puzzles.length ? `Continuar en el puzzle ${siguiente}` : 'Empezar'}
+              </ButtonLink>
+            )}
+            {editable && (
+              <ButtonLink to={`/coleccion/${coleccion.id}/editar`} variant="secundario" icon="edit" className={styles.gestion}>
+                Editar
+              </ButtonLink>
+            )}
+            {esMia && (
+              <Button variant="secundario" icon="trash" className={`${styles.gestion} ${styles.eliminar}`} onClick={() => setDialogo('borrar')}>
+                Eliminar
+              </Button>
+            )}
           </div>
-          <ButtonLink to={`/puzzle/${coleccion.id}/${siguiente}`} icon="play" className={styles.empezar}>
-            {hechos > 0 && hechos < total ? `Continuar en el puzzle ${siguiente}` : 'Empezar'}
-          </ButtonLink>
         </div>
       </section>
 
-      <h2 className={styles.subtitulo}>Puzzles</h2>
-      <ol className={styles.lista}>
-        {coleccion.puzzles.map((puzzle, indice) => {
-          const numero = indice + 1;
-          return (
-            <li key={puzzle.fen} className={styles.fila}>
-              <span className={styles.numero}>{String(numero).padStart(2, '0')}</span>
-              <MiniTablero fen={puzzle.fen} ancho={64} />
-              <div className={styles.filaTexto}>
-                <Link to={`/puzzle/${coleccion.id}/${numero}`} className={styles.enlace}>
-                  Puzzle {numero}
-                </Link>
-                <span>
-                  {nombreTema(coleccion.tema)}. {textoTurno(turnoDe(puzzle.fen))}
-                </span>
-              </div>
-              {estaResuelto(numero) ? (
-                <Badge tono="verde">
-                  <Icon name="check" size={14} /> Resuelto
-                </Badge>
-              ) : (
-                <Badge tono="azul">
-                  <Icon name="star" size={14} /> Nuevo
-                </Badge>
-              )}
-              <span className={styles.jugar} aria-hidden="true">
-                <Icon name="play" size={18} /> Jugar
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <div className={styles.cabeceraPuzzles}>
+        <h2 className={styles.subtitulo}>
+          Puzzles <span className={styles.cuenta}>{puzzles.length}</span>
+        </h2>
+        {editable && (
+          <Button variant="secundario" icon="plus" onClick={() => setDialogo('anadir')}>
+            Añadir puzzles
+          </Button>
+        )}
+      </div>
+      {puzzles.length === 0 ? (
+        <StateMessage
+          icono="grid"
+          titulo="Esta colección todavía no tiene puzzles"
+          accion={
+            editable && (
+              <Button icon="plus" onClick={() => setDialogo('anadir')}>
+                Añadir puzzles
+              </Button>
+            )
+          }
+        >
+          {editable ? 'Busca puzzles por tema o dificultad y añádelos.' : 'Vuelve más tarde.'}
+        </StateMessage>
+      ) : (
+        <>
+          <ol className={styles.lista}>
+            {puzzles.slice(0, visibles).map((puzzle, indice) => {
+              const numero = indice + 1;
+              const temas = puzzle.temas.map((t) => t.nombre).join(', ');
+              return (
+                <li key={puzzle.id} className={styles.fila}>
+                  <span className={styles.numero}>{String(numero).padStart(2, '0')}</span>
+                  <MiniTablero fen={puzzle.fen} ancho={64} />
+                  <div className={styles.filaTexto}>
+                    <Link to={`/puzzle/${coleccion.id}/${numero}`} className={styles.enlace}>
+                      Puzzle {numero}
+                    </Link>
+                    <span>
+                      {temas && `${temas}. `}
+                      {textoTurno(turnoDe(puzzle.fen))}
+                    </span>
+                  </div>
+                  {resueltos.includes(puzzle.id) ? (
+                    <Badge tono="verde">
+                      <Icon name="check" size={14} /> Resuelto
+                    </Badge>
+                  ) : (
+                    <Badge tono="azul">
+                      <Icon name="star" size={14} /> Nuevo
+                    </Badge>
+                  )}
+                  <span className={styles.jugar} aria-hidden="true">
+                    <Icon name="play" size={18} /> Jugar
+                  </span>
+                  {editable && (
+                    <button type="button" className={styles.quitar} onClick={() => setQuitando(puzzle)} aria-label={`Quitar el puzzle ${numero}`}>
+                      <Icon name="close" size={20} />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {visibles < puzzles.length && (
+            <div className={styles.verMas}>
+              <button type="button" className={styles.verRestantes} onClick={() => setVisibles((n) => n + POR_PAGINA)}>
+                {puzzles.length - visibles > POR_PAGINA ? `Ver ${POR_PAGINA} más` : `Ver los ${puzzles.length - visibles} restantes`}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      <Modal abierto={dialogo === 'anadir'} titulo="Añadir puzzles" onCerrar={() => setDialogo(null)}>
+        <AnadirPuzzles coleccionId={coleccion.id} yaEstan={puzzles.map((p) => p.id)} alAnadir={anadido} />
+      </Modal>
+      <ConfirmDialog
+        abierto={dialogo === 'borrar'}
+        titulo="¿Eliminar la colección?"
+        mensaje={`Se borrará "${coleccion.nombre}" con sus ${puzzles.length} puzzles. Esta acción no se puede deshacer.`}
+        textoConfirmar="Eliminar"
+        cargando={borrando}
+        onConfirmar={borrar}
+        onCancelar={() => setDialogo(null)}
+      />
+      <ConfirmDialog
+        abierto={Boolean(quitando)}
+        titulo="¿Quitar este puzzle?"
+        mensaje="Se quita de la colección, pero no se borra de Escaque."
+        textoConfirmar="Quitar"
+        onConfirmar={quitar}
+        onCancelar={() => setQuitando(null)}
+      />
     </>
   );
 }

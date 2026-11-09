@@ -1,30 +1,26 @@
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ColeccionCard } from '@/components/coleccion/ColeccionCard';
+import { ListaColecciones } from '@/components/coleccion/ListaColecciones';
 import { useAuth } from '@/context/AuthContext';
-import { COLECCIONES } from '@/data/colecciones';
-import rejilla from '@/components/coleccion/RejillaColecciones.module.css';
+import { usePaginas } from '@/hooks/usePaginas';
+import { buscarColecciones } from '@/services/coleccionService';
 import styles from './Seccion.module.css';
 
 export function ColeccionesDestacadas() {
   const { usuario } = useAuth();
   const nivel = usuario?.nivelElegido ?? 'facil';
-  const colecciones = COLECCIONES.filter((c) => c.dificultad === nivel).slice(0, 4);
+  const cargarPagina = useCallback(() => buscarColecciones({ texto: '', tema: '', dificultad: nivel }, 0, 4), [nivel]);
+  const paginas = usePaginas(cargarPagina);
 
   return (
     <section aria-labelledby="titulo-para-ti">
       <div className={styles.cabecera}>
         <h2 id="titulo-para-ti">Para ti</h2>
-        <Link to="/explorar" className={styles.verTodo}>
+        <Link to={`/explorar?dificultad=${nivel}`} className={styles.verTodo}>
           Ver todas
         </Link>
       </div>
-      <ul className={`${rejilla.rejilla} ${rejilla.cuatro}`}>
-        {colecciones.map((coleccion) => (
-          <li key={coleccion.id}>
-            <ColeccionCard coleccion={coleccion} />
-          </li>
-        ))}
-      </ul>
+      <ListaColecciones paginas={{ ...paginas, hayMas: false }} vacio={<p>Todavía no hay colecciones de tu nivel.</p>} cuatro />
     </section>
   );
 }

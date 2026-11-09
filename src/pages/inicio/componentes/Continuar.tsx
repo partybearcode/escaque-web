@@ -1,28 +1,54 @@
+import { useCallback } from 'react';
 import { MiniTablero } from '@/components/board/MiniTablero';
 import { BarraProgreso } from '@/components/ui/BarraProgreso';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/context/AuthContext';
-import { COLECCIONES, buscarColeccion } from '@/data/colecciones';
+import { useDatos } from '@/hooks/useDatos';
+import { puzzleParaSeguir } from '@/services/coleccionService';
 import { leerProgreso, progresoColeccion } from '@/utils/progreso';
 import styles from './Continuar.module.css';
 
 export function Continuar() {
   const { usuario } = useAuth();
-  const { ultimo } = leerProgreso();
-  const anterior = ultimo ? buscarColeccion(ultimo.coleccionId) : undefined;
   const nivel = usuario?.nivelElegido ?? 'facil';
-  const coleccion = anterior ?? COLECCIONES.find((c) => c.dificultad === nivel) ?? COLECCIONES[0];
-  const numero = anterior && ultimo ? ultimo.numero : 1;
+  const cargar = useCallback(() => puzzleParaSeguir(leerProgreso().ultimo, nivel), [nivel]);
+  const { datos, error, recargar } = useDatos(cargar);
+
+  if (!datos) {
+    return (
+      <section className={styles.tarjeta} aria-labelledby="titulo-continuar">
+        <div className={styles.tablero}>{!error && <Spinner />}</div>
+        <div className={styles.texto}>
+          <h2 id="titulo-continuar" className={styles.titulo}>
+            Empieza por aquí
+          </h2>
+          {error ? (
+            <>
+              <p className={styles.coleccion}>{error}</p>
+              <Button variant="secundario" icon="refresh" pequeno onClick={recargar}>
+                Reintentar
+              </Button>
+            </>
+          ) : (
+            <p className={styles.coleccion}>Buscando una colección para ti</p>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  const { coleccion, numero, fen, seguir } = datos;
   const { hechos, total, porcentaje } = progresoColeccion(coleccion);
 
   return (
     <section className={styles.tarjeta} aria-labelledby="titulo-continuar">
       <div className={styles.tablero}>
-        <MiniTablero fen={coleccion.puzzles[numero - 1].fen} />
+        <MiniTablero fen={fen} />
       </div>
       <div className={styles.texto}>
         <h2 id="titulo-continuar" className={styles.titulo}>
-          {anterior ? 'Continuar' : 'Empieza por aquí'}
+          {seguir ? 'Continuar' : 'Empieza por aquí'}
         </h2>
         <p className={styles.coleccion}>
           {coleccion.nombre}, puzzle {numero} de {total}
@@ -32,7 +58,7 @@ export function Continuar() {
           {hechos} de {total} resueltos
         </p>
         <ButtonLink to={`/puzzle/${coleccion.id}/${numero}`} variant="secundario" icon="play" pequeno>
-          {anterior ? 'Seguir' : 'Empezar'}
+          {seguir ? 'Seguir' : 'Empezar'}
         </ButtonLink>
       </div>
     </section>

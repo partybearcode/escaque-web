@@ -1,0 +1,40 @@
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+}
+
+.jugada {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-s);
+}
+
+.numero {
+  color: var(--color-text-muted);
+}
+
+.ultima {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-weight: 700;
+  animation: entrarJugada 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vacia {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@keyframes entrarJugada {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}

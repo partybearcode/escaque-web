@@ -1,19 +1,22 @@
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
-import { buscarColeccion } from '@/data/colecciones';
 import { Logo } from './Logo';
 import styles from './BarraApp.module.css';
 
 interface Pantalla {
   titulo: string;
   volver?: string;
-  accion?: 'ajustes' | 'ayuda';
+  accion?: 'ajustes' | 'ayuda' | 'buscar';
 }
 
 const PANTALLAS: Record<string, Pantalla> = {
   '/inicio': { titulo: 'Escaque', accion: 'ajustes' },
   '/explorar': { titulo: 'Explorar', accion: 'ajustes' },
   '/perfil': { titulo: 'Perfil', accion: 'ajustes' },
+  '/mis-colecciones': { titulo: 'Mis colecciones', accion: 'buscar' },
+  '/mis-colecciones/nueva': { titulo: 'Nueva colección', volver: '/mis-colecciones', accion: 'ayuda' },
+  '/mis-colecciones/importar': { titulo: 'Importar PGN', volver: '/mis-colecciones', accion: 'ayuda' },
+  '/admin': { titulo: 'Importar puzzles', volver: '/perfil', accion: 'ayuda' },
   '/ayuda': { titulo: 'Ayuda', volver: '/inicio' },
   '/ajustes': { titulo: 'Ajustes', volver: '/inicio', accion: 'ayuda' },
   '/login': { titulo: 'Iniciar sesión', volver: '/inicio', accion: 'ayuda' },
@@ -22,13 +25,10 @@ const PANTALLAS: Record<string, Pantalla> = {
 
 function pantallaDe(ruta: string): Pantalla {
   const puzzle = matchPath('/puzzle/:coleccionId/:numero', ruta);
-  if (puzzle) {
-    const coleccion = buscarColeccion(Number(puzzle.params.coleccionId));
-    if (!coleccion) return { titulo: 'Puzzle', volver: '/explorar' };
-    return { titulo: `Puzzle ${puzzle.params.numero} de ${coleccion.puzzles.length}`, volver: `/coleccion/${coleccion.id}`, accion: 'ayuda' };
-  }
-  const coleccion = matchPath('/coleccion/:id', ruta);
-  if (coleccion) return { titulo: buscarColeccion(Number(coleccion.params.id))?.nombre ?? 'Colección', volver: '/explorar', accion: 'ayuda' };
+  if (puzzle) return { titulo: `Puzzle ${puzzle.params.numero}`, volver: `/coleccion/${puzzle.params.coleccionId}`, accion: 'ayuda' };
+  const edicion = matchPath('/coleccion/:id/editar', ruta);
+  if (edicion) return { titulo: 'Editar colección', volver: `/coleccion/${edicion.params.id}`, accion: 'ayuda' };
+  if (matchPath('/coleccion/:id', ruta)) return { titulo: 'Colección', volver: '/explorar', accion: 'ayuda' };
   return PANTALLAS[ruta] ?? { titulo: 'Escaque', volver: '/inicio' };
 }
 
@@ -48,6 +48,11 @@ export function BarraApp() {
       {accion === 'ajustes' && (
         <Link to="/ajustes" className={styles.boton} aria-label="Ajustes">
           <Icon name="settings" size={24} />
+        </Link>
+      )}
+      {accion === 'buscar' && (
+        <Link to="/explorar" className={styles.boton} aria-label="Buscar colecciones">
+          <Icon name="search" size={24} />
         </Link>
       )}
       {accion === 'ayuda' && (
