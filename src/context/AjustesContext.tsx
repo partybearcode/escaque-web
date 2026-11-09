@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { JuegoPiezas } from '@/components/board/juegosPiezas';
 import type { TemaTablero } from '@/components/board/temasTablero';
 
 export type Velocidad = 'lenta' | 'normal' | 'rapida';
@@ -11,6 +12,7 @@ export interface Ajustes {
   sonido: boolean;
   vibracion: boolean;
   temaTablero: TemaTablero;
+  piezas: JuegoPiezas;
   coordenadas: boolean;
   mostrarJugadas: boolean;
   velocidad: Velocidad;
@@ -36,6 +38,7 @@ function ajustesDelSistema(): Ajustes {
     sonido: true,
     vibracion: true,
     temaTablero: 'escaque',
+    piezas: 'clasicas',
     coordenadas: true,
     mostrarJugadas: true,
     velocidad: 'normal',
@@ -90,4 +93,8 @@ export function useAjustes(): AjustesContextValue {
 
 export function useTemaTablero(): TemaTablero {
   return useContext(AjustesContext)?.ajustes.temaTablero ?? 'escaque';
+}
+
+export function useJuegoPiezas(): JuegoPiezas {
+  return useContext(AjustesContext)?.ajustes.piezas ?? 'clasicas';
 }
