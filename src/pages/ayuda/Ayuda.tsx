@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { JUEGOS_PIEZAS } from '@/components/board/juegosPiezas';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Icon } from '@/components/ui/Icon';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -53,7 +54,7 @@ const PREGUNTAS = [
   {
     pregunta: '¿Cómo cambio el aspecto del tablero?',
     respuesta:
-      'En Ajustes, grupo Tablero, eliges entre cinco colores, quitas o pones las coordenadas y los puntos de las jugadas posibles, cambias la velocidad de las piezas y decides si pasar solo al siguiente puzzle.',
+      'En Ajustes, grupo Tablero, eliges entre cinco colores y cinco juegos de piezas, quitas o pones las coordenadas y los puntos de las jugadas posibles, cambias la velocidad de las piezas y decides si pasar solo al siguiente puzzle.',
   },
   {
     pregunta: '¿Puedo instalar Escaque en el móvil?',
@@ -164,8 +165,8 @@ export function Ayuda() {
               <li>Toda la web se puede usar con el teclado: Tab para avanzar, Enter para activar y Escape para cerrar los diálogos.</li>
               <li>El enlace Saltar al contenido aparece al pulsar Tab al entrar en cualquier página.</li>
               <li>
-                En <Link to="/ajustes">Ajustes</Link> puedes activar el modo oscuro, el texto un 30 % más grande, reducir las animaciones y quitar el sonido o la
-                vibración. En el ordenador, la luna de la cabecera cambia el modo oscuro en un clic.
+                En <Link to="/ajustes">Ajustes</Link> puedes activar el modo oscuro, el texto un 30 % más grande, reducir las animaciones y quitar el sonido o
+                la vibración. En el ordenador, la luna de la cabecera cambia el modo oscuro en un clic.
               </li>
               <li>
                 Con el lector de pantalla activado, cada jugada y cada casilla que tocas se dice en voz alta, y debajo del tablero puedes escribir la jugada
@@ -185,9 +186,18 @@ export function Ayuda() {
           <section id="licencias" className={styles.seccion}>
             <h2>Licencias</h2>
             <p>
-              Piezas del tablero: Cburnett, CC BY-SA 3.0, a través de react-chessboard (MIT). Iconos: Material Design (Apache 2.0). Fuentes: Bricolage
-              Grotesque, Figtree y JetBrains Mono (SIL Open Font License).
+              Piezas clásicas: Cburnett, CC BY-SA 3.0, a través de react-chessboard (MIT). Iconos: Material Design (Apache 2.0). Fuentes: Bricolage Grotesque,
+              Figtree y JetBrains Mono (SIL Open Font License).
             </p>
+            <ul>
+              {Object.values(JUEGOS_PIEZAS)
+                .filter(({ autor }) => autor !== 'react-chessboard')
+                .map(({ nombre, autor, licencia }) => (
+                  <li key={nombre}>
+                    Piezas {nombre}: {autor}, {licencia}.
+                  </li>
+                ))}
+            </ul>
           </section>
         </div>
       </div>

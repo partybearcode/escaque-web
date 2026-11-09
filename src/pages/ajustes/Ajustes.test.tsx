@@ -48,6 +48,13 @@ describe('Ajustes', () => {
     expect(guardados().velocidad).toBe('rapida');
   });
 
+  it('cambia el juego de piezas y lo usa en la vista previa', () => {
+    pintar();
+    fireEvent.click(screen.getByRole('radio', { name: 'Mérida' }));
+    expect(guardados().piezas).toBe('merida');
+    expect(screen.getByRole('radio', { name: 'Mérida' })).toHaveAttribute('aria-checked', 'true');
+  });
+
   it('sin cuenta invita a entrar en lugar de mostrar las opciones de la cuenta', () => {
     pintar();
     expect(screen.queryByRole('button', { name: /Cambiar contraseña/ })).not.toBeInTheDocument();

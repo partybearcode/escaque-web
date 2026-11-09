@@ -17,6 +17,7 @@ import { borrarProgreso, totalResueltos } from '@/utils/progreso';
 import { decir, reproducir, vibrar } from '@/utils/sonidos';
 import { FilaAccion } from './FilaAccion';
 import { FormularioContrasena } from './FormularioContrasena';
+import { SelectorPiezas } from './SelectorPiezas';
 import { SelectorTema } from './SelectorTema';
 import styles from './Ajustes.module.css';
 
@@ -131,9 +132,10 @@ export function Ajustes() {
           </h2>
           <div className={styles.muestra}>
             <MiniTablero fen={POSICION_MUESTRA} />
-            <p className={styles.texto}>Así se verá el tablero en los puzzles y en las tarjetas.</p>
+            <p className={styles.texto}>Así se verán el tablero y las piezas en los puzzles y en las tarjetas.</p>
           </div>
           <SelectorTema valor={ajustes.temaTablero} onCambiar={(tema) => cambiarAjuste('temaTablero', tema)} />
+          <SelectorPiezas valor={ajustes.piezas} onCambiar={(juego) => cambiarAjuste('piezas', juego)} />
           <Switch
             label="Coordenadas"
             icono="grid"

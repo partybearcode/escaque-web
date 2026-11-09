@@ -22,7 +22,9 @@ export const MARCAS_TABLERO = {
   acierto: 'rgb(120 220 160 / 90%)',
   jaque: 'radial-gradient(circle, rgb(230 40 30 / 95%) 0%, rgb(230 40 30 / 55%) 40%, transparent 72%)',
   punto: 'radial-gradient(circle, rgb(19 38 31 / 38%) 21%, transparent 23%)',
-  captura: 'radial-gradient(circle, transparent 62%, rgb(19 38 31 / 38%) 64%, rgb(19 38 31 / 38%) 74%, transparent 76%)',
+  captura: 'radial-gradient(transparent 0%, transparent 79%, rgb(19 38 31 / 42%) 80%)',
+  marcoCaptura: 'inset 0 0 0 4px rgb(214 69 56 / 90%)',
+  fondoCaptura: 'rgb(214 69 56 / 28%)',
   encima: 'inset 0 0 0 4px rgb(255 255 255 / 70%)',
   flecha: 'rgb(214 150 20 / 90%)',
 };

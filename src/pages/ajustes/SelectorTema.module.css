@@ -72,3 +72,14 @@
     transform: scale(0);
   }
 }
+
+.muestraPieza {
+  position: relative;
+  background: var(--color-surface-high);
+}
+
+.marcaEsquina {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+}

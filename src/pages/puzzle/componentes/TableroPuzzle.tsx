@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import type { Square } from 'chess.js';
+import { piezasDelJuego } from '@/components/board/juegosPiezas';
 import { MARCAS_TABLERO, estilosTema } from '@/components/board/temasTablero';
 import { useAjustes, type Velocidad } from '@/context/AjustesContext';
 import type { usePuzzle } from '@/hooks/usePuzzle';
@@ -85,10 +86,14 @@ export function TableroPuzzle({ juego, turno, alDescribir }: TableroPuzzleProps)
           showPromotionDialog={Boolean(coronarEn)}
           promotionToSquare={coronarEn}
           onPromotionPieceSelect={alElegirCoronacion}
-          onPieceDrop={(desde, hasta) => jugar(desde, hasta)}
+          onPieceDrop={(desde, hasta) => {
+            setEncima(null);
+            return jugar(desde, hasta);
+          }}
           onPieceDragBegin={(_, casilla) => setSeleccion(casilla)}
           onSquareClick={alPulsarCasilla}
           onMouseOverSquare={(casilla) => setEncima(casilla)}
+          onDragOverSquare={(casilla) => setEncima(casilla)}
           showBoardNotation={false}
           customLightSquareStyle={colores.claras}
           customDarkSquareStyle={colores.oscuras}
@@ -96,6 +101,7 @@ export function TableroPuzzle({ juego, turno, alDescribir }: TableroPuzzleProps)
           customArrows={juego.flechaPista ? [[juego.flechaPista[0], juego.flechaPista[1], MARCAS_TABLERO.flecha]] : []}
           customDropSquareStyle={{ boxShadow: MARCAS_TABLERO.encima }}
           customBoardStyle={{ borderRadius: '10px', boxShadow: '0 10px 28px rgb(0 0 0 / 20%)' }}
+          customPieces={piezasDelJuego(ajustes.piezas)}
           animationDuration={duracion}
         />
         {juego.estado === 'resuelto' && !ajustes.reducirAnimaciones && <Celebracion />}
@@ -135,7 +141,10 @@ function estilosCasillas(juego: Juego, seleccion: Square | null, encima: Square 
       juego.posicion.moves({ square: seleccion, verbose: true }).forEach((movimiento) => {
         const marca = movimiento.captured ? MARCAS_TABLERO.captura : MARCAS_TABLERO.punto;
         casillas[movimiento.to] = { ...casillas[movimiento.to], background: marca, cursor: 'pointer' };
-        if (movimiento.to === encima) casillas[movimiento.to] = { ...casillas[movimiento.to], boxShadow: MARCAS_TABLERO.encima };
+        if (movimiento.to !== encima) return;
+        casillas[movimiento.to] = movimiento.captured
+          ? { ...casillas[movimiento.to], background: MARCAS_TABLERO.fondoCaptura, boxShadow: MARCAS_TABLERO.marcoCaptura }
+          : { ...casillas[movimiento.to], boxShadow: MARCAS_TABLERO.encima };
       });
     }
   }
