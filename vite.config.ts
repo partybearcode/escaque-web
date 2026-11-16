@@ -36,8 +36,66 @@ function motoresAjedrez(): Plugin {
   };
 }
 
+const PAGINAS_POR_RUTA: Record<string, string> = {
+  '/': 'bienvenida/Bienvenida',
+  '/inicio': 'inicio/Inicio',
+  '/explorar': 'explorar/Explorar',
+  '/jugar': 'jugar/Jugar',
+  '/ayuda': 'ayuda/Ayuda',
+  '/ajustes': 'ajustes/Ajustes',
+  '/login': 'login/Login',
+  '/registro': 'registro/Registro',
+  '/perfil': 'perfil/Perfil',
+  '/mis-colecciones': 'mis-colecciones/MisColecciones',
+  '/coleccion/': 'coleccion/ColeccionDetalle',
+  '/puzzle/': 'puzzle/PuzzlePagina',
+};
+
+function cargaInicialRapida(): Plugin {
+  return {
+    name: 'carga-inicial-rapida',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return html;
+        const trozos = Object.values(bundle).filter((salida) => salida.type === 'chunk');
+        const archivosDe = (nombre: string, vistos = new Set<string>()): string[] => {
+          const trozo = trozos.find((t) => t.fileName === nombre);
+          if (!trozo || vistos.has(nombre)) return [];
+          vistos.add(nombre);
+          return [nombre, ...(trozo.viteMetadata?.importedCss ?? []), ...trozo.imports.flatMap((importado) => archivosDe(importado, vistos))];
+        };
+        const entrada = trozos.find((t) => t.isEntry);
+        const yaCargados = new Set(entrada ? archivosDe(entrada.fileName) : []);
+        const rutas: Record<string, string[]> = {};
+        for (const [ruta, pagina] of Object.entries(PAGINAS_POR_RUTA)) {
+          const trozo = trozos.find((t) => t.facadeModuleId?.endsWith(`/src/pages/${pagina}.tsx`));
+          if (trozo) rutas[ruta] = archivosDe(trozo.fileName).filter((archivo) => !yaCargados.has(archivo));
+        }
+        const script = `(function(){var r=${JSON.stringify(rutas)},p=location.pathname,l=r[p]||r[Object.keys(r).find(function(k){return k.endsWith('/')&&k!=='/'&&p.startsWith(k)})];(l||[]).forEach(function(a){var e=document.createElement('link');if(a.endsWith('.css')){e.rel='preload';e.as='style'}else e.rel='modulepreload';e.href='/'+a;document.head.appendChild(e)})})();`;
+        let resultado = html.replace('</head>', `<script>${script}</script></head>`);
+        for (const salida of Object.values(bundle)) {
+          if (salida.type !== 'asset' || !salida.fileName.endsWith('.css') || !yaCargados.has(salida.fileName)) continue;
+          const enlace = new RegExp(`<link rel="stylesheet"[^>]*href="/${salida.fileName}"[^>]*>`);
+          resultado = resultado.replace(enlace, `<style>${String(salida.source)}</style>`);
+        }
+        return resultado;
+      },
+    },
+  };
+}
+
+const FUERA_DEL_COMUN =
+  /\/src\/(pages|components\/(juego|pgn)|components\/board\/(?!MiniTablero|temasTablero|juegosPiezas)|services\/(motores|chessnut)|hooks\/(usePartida|usePuzzle|useTableroFisico)|utils\/(ajedrez|pgn|material|chessnutPosicion|ajedrezLector)|data\/rivales)/;
+
+function trozoDe(id: string): string | undefined {
+  if (id.includes('/src/') && !FUERA_DEL_COMUN.test(id)) return 'comun';
+  return undefined;
+}
+
 export default defineConfig({
-  plugins: [react(), motoresAjedrez()],
+  plugins: [react(), motoresAjedrez(), cargaInicialRapida()],
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
@@ -45,6 +103,7 @@ export default defineConfig({
     ],
   },
   worker: { format: 'es' },
+  build: { rolldownOptions: { output: { manualChunks: trozoDe } } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Chess } from 'chess.js';
 import { MiniTablero } from '@/components/board/MiniTablero';
 import { SelectorRival } from '@/components/juego/SelectorRival';
+import { CargandoPagina } from '@/components/layout/CargandoPagina';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
@@ -11,22 +11,13 @@ import { ControlSegmentado } from '@/components/ui/ControlSegmentado';
 import { Switch } from '@/components/ui/Switch';
 import { buscarRival, textoElo, type Rival } from '@/data/rivales';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { turnoDe, type Bando } from '@/utils/ajedrez';
-import { PartidaMaquina, type Configuracion } from './PartidaMaquina';
+import { fenValida, POSICION_INICIAL, turnoDe, type Bando } from '@/utils/turno';
+import type { Configuracion } from './PartidaMaquina';
 import styles from './Jugar.module.css';
 
+const PartidaMaquina = lazy(() => import('./PartidaMaquina').then((modulo) => ({ default: modulo.PartidaMaquina })));
+
 type EleccionColor = Bando | 'azar';
-
-const POSICION_INICIAL = new Chess().fen();
-
-function fenValida(fen: string | null): string | null {
-  if (!fen) return null;
-  try {
-    return new Chess(fen).fen();
-  } catch {
-    return null;
-  }
-}
 
 export function Jugar() {
   useDocumentTitle('Jugar contra la máquina');
@@ -47,7 +38,13 @@ export function Jugar() {
     setConfiguracion({ rival, color: bando, fenInicial: fenPuzzle ?? POSICION_INICIAL, avisarErrores, verVentaja, desdePuzzle: Boolean(fenPuzzle) });
   }
 
-  if (configuracion) return <PartidaMaquina key={JSON.stringify(configuracion)} configuracion={configuracion} alCambiar={() => setConfiguracion(null)} />;
+  if (configuracion) {
+    return (
+      <Suspense fallback={<CargandoPagina />}>
+        <PartidaMaquina key={JSON.stringify(configuracion)} configuracion={configuracion} alCambiar={() => setConfiguracion(null)} />
+      </Suspense>
+    );
+  }
 
   return (
     <>

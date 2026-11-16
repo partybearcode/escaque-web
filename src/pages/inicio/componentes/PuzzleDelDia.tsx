@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useDatos } from '@/hooks/useDatos';
 import { puzzleDelDia } from '@/services/coleccionService';
-import { textoTurno, turnoDe } from '@/utils/ajedrez';
+import { textoTurno, turnoDe } from '@/utils/turno';
 import styles from './PuzzleDelDia.module.css';
 
 export function PuzzleDelDia() {

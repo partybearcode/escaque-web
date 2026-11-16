@@ -20,15 +20,7 @@ export function uciAJugada(uci: string): Jugada {
   };
 }
 
-export type Bando = 'white' | 'black';
-
-export function turnoDe(fen: string): Bando {
-  return fen.split(' ')[1] === 'b' ? 'black' : 'white';
-}
-
-export function textoTurno(bando: Bando): string {
-  return bando === 'black' ? 'Juegan negras' : 'Juegan blancas';
-}
+export { textoTurno, turnoDe, type Bando } from './turno';
 
 export function destinosLegales(partida: Chess, casilla: Square): Square[] {
   return partida.moves({ square: casilla, verbose: true }).map((movimiento) => movimiento.to);
