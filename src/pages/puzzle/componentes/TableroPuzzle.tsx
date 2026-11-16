@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import type { Square } from 'chess.js';
 import { piezasDelJuego } from '@/components/board/juegosPiezas';
@@ -6,7 +6,7 @@ import { MARCAS_TABLERO, estilosTema } from '@/components/board/temasTablero';
 import { useAjustes, type Velocidad } from '@/context/AjustesContext';
 import type { usePuzzle } from '@/hooks/usePuzzle';
 import { casillaDelRey, describirCasilla, destinosLegales, esCoronacion, type Bando } from '@/utils/ajedrez';
-import { Celebracion } from './Celebracion';
+import { Celebracion } from '@/components/juego/Celebracion';
 import styles from './TableroPuzzle.module.css';
 
 type Juego = ReturnType<typeof usePuzzle>;
@@ -15,6 +15,7 @@ type PiezaCoronacion = 'wQ' | 'wR' | 'wB' | 'wN' | 'bQ' | 'bR' | 'bB' | 'bN';
 const COLUMNAS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const FILAS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 const DURACIONES: Record<Velocidad, number> = { lenta: 380, normal: 220, rapida: 110 };
+const DURACION_RECHAZO_MS = 600;
 
 interface TableroPuzzleProps {
   juego: Juego;
@@ -27,14 +28,27 @@ export function TableroPuzzle({ juego, turno, alDescribir }: TableroPuzzleProps)
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const [encima, setEncima] = useState<Square | null>(null);
   const [coronarEn, setCoronarEn] = useState<Square | null>(null);
+  const [rechazo, setRechazo] = useState<Square | null>(null);
   const terminado = juego.estado === 'resuelto' || juego.estado === 'visto';
   const bloqueado = terminado || juego.esperandoRival;
   const colores = estilosTema(ajustes.temaTablero);
   const duracion = ajustes.reducirAnimaciones ? 0 : DURACIONES[ajustes.velocidad];
 
+  useEffect(() => {
+    if (!rechazo) return;
+    const id = window.setTimeout(() => setRechazo(null), DURACION_RECHAZO_MS);
+    return () => window.clearTimeout(id);
+  }, [rechazo]);
+
   function jugar(desde: Square, hasta: Square, promocion?: string): boolean {
     setSeleccion(null);
     setCoronarEn(null);
+    if (!bloqueado && !destinosLegales(juego.posicion, desde).includes(hasta)) {
+      const enJaque = juego.posicion.inCheck();
+      setRechazo(enJaque ? (casillaDelRey(juego.posicion) ?? hasta) : hasta);
+      if (enJaque) alDescribir('Estás en jaque: protege a tu rey.');
+      return false;
+    }
     return juego.jugar({ from: desde, to: hasta, promocion });
   }
 
@@ -88,6 +102,7 @@ export function TableroPuzzle({ juego, turno, alDescribir }: TableroPuzzleProps)
           onPromotionPieceSelect={alElegirCoronacion}
           onPieceDrop={(desde, hasta) => {
             setEncima(null);
+            if (desde === hasta) return false;
             return jugar(desde, hasta);
           }}
           onPieceDragBegin={(_, casilla) => setSeleccion(casilla)}
@@ -97,7 +112,7 @@ export function TableroPuzzle({ juego, turno, alDescribir }: TableroPuzzleProps)
           showBoardNotation={false}
           customLightSquareStyle={colores.claras}
           customDarkSquareStyle={colores.oscuras}
-          customSquareStyles={estilosCasillas(juego, seleccion, encima, ajustes.mostrarJugadas)}
+          customSquareStyles={estilosCasillas(juego, seleccion, encima, rechazo, ajustes.mostrarJugadas)}
           customArrows={juego.flechaPista ? [[juego.flechaPista[0], juego.flechaPista[1], MARCAS_TABLERO.flecha]] : []}
           customDropSquareStyle={{ boxShadow: MARCAS_TABLERO.encima }}
           customBoardStyle={{ borderRadius: '10px', boxShadow: '0 10px 28px rgb(0 0 0 / 20%)' }}
@@ -121,7 +136,13 @@ function Coordenadas({ valores, className }: { valores: string[]; className: str
   );
 }
 
-function estilosCasillas(juego: Juego, seleccion: Square | null, encima: Square | null, mostrarJugadas: boolean): Record<string, CSSProperties> {
+function estilosCasillas(
+  juego: Juego,
+  seleccion: Square | null,
+  encima: Square | null,
+  rechazo: Square | null,
+  mostrarJugadas: boolean,
+): Record<string, CSSProperties> {
   const casillas: Record<string, CSSProperties> = {};
   if (juego.ultima) {
     casillas[juego.ultima.from] = { backgroundColor: MARCAS_TABLERO.ultimaJugada };
@@ -148,5 +169,6 @@ function estilosCasillas(juego: Juego, seleccion: Square | null, encima: Square 
       });
     }
   }
+  if (rechazo) casillas[rechazo] = { ...casillas[rechazo], animation: `rechazoCasilla ${DURACION_RECHAZO_MS}ms ease-out` };
   return casillas;
 }
