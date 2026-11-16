@@ -1,0 +1,110 @@
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  border-radius: 10px;
+  background: rgb(19 38 31 / 35%);
+  animation: aparecerCapa 0.25s ease-out;
+}
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, 300px);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 35%);
+  text-align: center;
+  animation: entrarTarjeta 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.exito .icono {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.error .icono {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.info .icono {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.texto {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.botones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.cerrar {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.cerrar:hover {
+  background: var(--color-surface-high);
+}
+
+@keyframes aparecerCapa {
+  from {
+    background: rgb(19 38 31 / 0%);
+  }
+}
+
+@keyframes entrarTarjeta {
+  from {
+    transform: scale(0.85) translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .tarjeta {
+    padding: var(--space-4);
+  }
+
+  .icono {
+    width: 44px;
+    height: 44px;
+  }
+}

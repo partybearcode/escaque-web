@@ -1,4 +1,6 @@
-export type Sonido = 'mover' | 'capturar' | 'fallo' | 'acierto' | 'pista';
+import type { Move } from 'chess.js';
+
+export type Sonido = 'mover' | 'capturar' | 'enrocar' | 'jaque' | 'fallo' | 'acierto' | 'pista';
 
 interface Nota {
   frecuencia: number;
@@ -13,6 +15,14 @@ const NOTAS: Record<Sonido, Nota[]> = {
   capturar: [
     { frecuencia: 420, inicio: 0, duracion: 0.06, volumen: 0.42, forma: 'triangle' },
     { frecuencia: 300, inicio: 0.06, duracion: 0.09, volumen: 0.42, forma: 'triangle' },
+  ],
+  enrocar: [
+    { frecuencia: 520, inicio: 0, duracion: 0.07, volumen: 0.4, forma: 'triangle' },
+    { frecuencia: 520, inicio: 0.09, duracion: 0.09, volumen: 0.4, forma: 'triangle' },
+  ],
+  jaque: [
+    { frecuencia: 660, inicio: 0, duracion: 0.07, volumen: 0.36, forma: 'triangle' },
+    { frecuencia: 880, inicio: 0.07, duracion: 0.14, volumen: 0.36, forma: 'triangle' },
   ],
   fallo: [
     { frecuencia: 220, inicio: 0, duracion: 0.12, volumen: 0.28, forma: 'sawtooth' },
@@ -84,6 +94,13 @@ export function reproducir(sonido: Sonido) {
     .resume()
     .then(() => tocar(ctx, sonido))
     .catch(() => undefined);
+}
+
+export function sonidoDeJugada(movimiento: Move): Sonido {
+  if (movimiento.san.includes('+') || movimiento.san.includes('#')) return 'jaque';
+  if (movimiento.captured) return 'capturar';
+  if (movimiento.san.startsWith('O-O')) return 'enrocar';
+  return 'mover';
 }
 
 export function vibrar(patron: number | number[]) {

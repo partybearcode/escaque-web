@@ -252,12 +252,11 @@
   }
 
   .final {
-    flex-direction: row;
     gap: var(--space-2);
   }
 
-  .final > * {
-    flex: 1;
+  .final .acciones > * {
+    min-width: 0;
   }
 
   .acciones > * {
