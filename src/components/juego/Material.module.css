@@ -1,0 +1,36 @@
+.material {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 20px;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.blancas,
+.negras {
+  display: inline-flex;
+  letter-spacing: -3px;
+}
+
+.blancas {
+  color: #ffffff;
+  -webkit-text-stroke: 1px #13261f;
+}
+
+.negras {
+  color: #13261f;
+}
+
+:root[data-theme='dark'] .negras {
+  color: #0b0b0b;
+  -webkit-text-stroke: 1px #ede6d3;
+}
+
+.ventaja {
+  margin-left: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
