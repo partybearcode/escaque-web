@@ -6,9 +6,12 @@ import { fileURLToPath, URL } from 'node:url';
 const MOTORES: Record<string, string> = {
   'stockfish.js': 'stockfish/bin/stockfish-19-lite-single.js',
   'stockfish.wasm': 'stockfish/bin/stockfish-19-lite-single.wasm',
+  'maia3_5m.onnx': 'maia3-js/models/maia3_5m.onnx',
+  'ort-wasm-simd-threaded.mjs': 'onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm': 'onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
 };
 
-const TIPOS: Record<string, string> = { js: 'text/javascript', mjs: 'text/javascript', wasm: 'application/wasm' };
+const TIPOS: Record<string, string> = { js: 'text/javascript', mjs: 'text/javascript', wasm: 'application/wasm', onnx: 'application/octet-stream' };
 
 function leerMotor(nombre: string): Buffer {
   return readFileSync(fileURLToPath(new URL(`./node_modules/${MOTORES[nombre]}`, import.meta.url)));
@@ -36,8 +39,12 @@ function motoresAjedrez(): Plugin {
 export default defineConfig({
   plugins: [react(), motoresAjedrez()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+      { find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/wasm' },
+    ],
   },
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
