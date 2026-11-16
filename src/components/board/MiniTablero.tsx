@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { Chessboard } from 'react-chessboard';
+import type { CSSProperties } from 'react';
 import { useJuegoPiezas, useTemaTablero } from '@/context/AjustesContext';
-import { turnoDe } from '@/utils/ajedrez';
-import { piezasDelJuego, type JuegoPiezas } from './juegosPiezas';
-import { estilosTema, type TemaTablero } from './temasTablero';
+import { turnoDe } from '@/utils/turno';
+import { JUEGOS_PIEZAS, type JuegoPiezas } from './juegosPiezas';
+import { TEMAS_TABLERO, type TemaTablero } from './temasTablero';
+import styles from './MiniTablero.module.css';
 
 interface MiniTableroProps {
   fen: string;
@@ -12,38 +12,39 @@ interface MiniTableroProps {
   piezas?: JuegoPiezas;
 }
 
+function casillasDe(fen: string): (string | null)[] {
+  return fen
+    .split(' ')[0]
+    .split('/')
+    .flatMap((fila) =>
+      [...fila].flatMap((simbolo) =>
+        /\d/.test(simbolo) ? Array<null>(Number(simbolo)).fill(null) : [`${simbolo === simbolo.toUpperCase() ? 'w' : 'b'}${simbolo.toUpperCase()}`],
+      ),
+    );
+}
+
 export function MiniTablero({ fen, ancho, tema, piezas }: MiniTableroProps) {
-  const caja = useRef<HTMLDivElement>(null);
-  const [medido, setMedido] = useState(0);
   const temaElegido = useTemaTablero();
-  const colores = estilosTema(tema ?? temaElegido);
   const juegoElegido = useJuegoPiezas();
-
-  useEffect(() => {
-    if (ancho || !caja.current) return;
-    const observador = new ResizeObserver(([entrada]) => setMedido(Math.floor(entrada.contentRect.width)));
-    observador.observe(caja.current);
-    return () => observador.disconnect();
-  }, [ancho]);
-
-  const tamano = ancho ?? medido;
+  const colores = TEMAS_TABLERO[tema ?? temaElegido] ?? TEMAS_TABLERO.escaque;
+  const juego = piezas ?? juegoElegido;
+  const carpeta = JUEGOS_PIEZAS[juego] ? juego : 'clasicas';
+  const casillas = casillasDe(fen);
+  const ordenadas = turnoDe(fen) === 'black' ? [...casillas].reverse() : casillas;
+  const estilo = { width: ancho ?? '100%', '--claras': colores.claras, '--oscuras': colores.oscuras } as CSSProperties;
 
   return (
-    <div ref={caja} aria-hidden="true" style={{ width: ancho ?? '100%', contain: ancho ? undefined : 'inline-size', pointerEvents: 'none' }}>
-      {tamano > 0 && (
-        <Chessboard
-          position={fen}
-          boardWidth={tamano}
-          boardOrientation={turnoDe(fen)}
-          arePiecesDraggable={false}
-          showBoardNotation={false}
-          animationDuration={0}
-          customLightSquareStyle={colores.claras}
-          customDarkSquareStyle={colores.oscuras}
-          customPieces={piezasDelJuego(piezas ?? juegoElegido)}
-          customBoardStyle={{ borderRadius: '6px', boxShadow: '0 4px 10px rgb(0 0 0 / 18%)' }}
-        />
-      )}
+    <div className={styles.tablero} style={estilo} aria-hidden="true">
+      {ordenadas.map((pieza, indice) => (
+        <span key={indice} className={(Math.floor(indice / 8) + indice) % 2 === 0 ? styles.clara : styles.oscura}>
+          {pieza &&
+            (carpeta === 'clasicas' ? (
+              <span className={`${styles.pieza} ${styles[pieza]}`} />
+            ) : (
+              <img src={`/piezas/${carpeta}/${pieza}.svg`} alt="" draggable={false} />
+            ))}
+        </span>
+      ))}
     </div>
   );
 }

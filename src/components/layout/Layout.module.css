@@ -23,19 +23,12 @@
 }
 
 .conTablero > * {
-  animation-name: aparecerPagina;
+  animation: none;
 }
 
 @keyframes entrarPagina {
   from {
-    opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-@keyframes aparecerPagina {
-  from {
-    opacity: 0;
   }
 }
 
