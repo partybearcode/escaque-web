@@ -33,10 +33,15 @@ interface PuzzleDeColeccionApi {
   puzzle: Puzzle;
 }
 
+export type OrdenColecciones = 'recomendadas' | 'nombre' | 'recientes';
+
 export interface FiltrosColecciones {
   texto: string;
   tema: string;
   dificultad: Dificultad | '';
+  minPuzzles?: number | null;
+  maxPuzzles?: number | null;
+  orden?: OrdenColecciones;
 }
 
 export interface DatosColeccion {
@@ -68,9 +73,18 @@ export function aPagina<A, T>(datos: PaginaApi<A>, convertir: (dato: A) => T): P
   return { contenido: datos.content.map(convertir), pagina: datos.number, totalPaginas: datos.totalPages, total: datos.totalElements };
 }
 
-export async function buscarColecciones({ texto, tema, dificultad }: FiltrosColecciones, pagina = 0, tamano = 12): Promise<Pagina<Coleccion>> {
-  const parametros = new URLSearchParams({ texto, tema, page: String(pagina), size: String(tamano) });
+export function parametrosBusqueda(filtros: FiltrosColecciones, pagina = 0, tamano = 12): URLSearchParams {
+  const { texto, tema, dificultad, minPuzzles, maxPuzzles, orden } = filtros;
+  const parametros = new URLSearchParams({ texto: texto.trim(), tema, page: String(pagina), size: String(tamano) });
   if (dificultad) parametros.set('dificultad', aNivelApi(dificultad));
+  if (minPuzzles != null) parametros.set('minPuzzles', String(minPuzzles));
+  if (maxPuzzles != null) parametros.set('maxPuzzles', String(maxPuzzles));
+  if (orden && orden !== 'recomendadas') parametros.set('orden', orden);
+  return parametros;
+}
+
+export async function buscarColecciones(filtros: FiltrosColecciones, pagina = 0, tamano = 12): Promise<Pagina<Coleccion>> {
+  const parametros = parametrosBusqueda(filtros, pagina, tamano);
   return aPagina(await peticion<PaginaApi<ColeccionApi>>(`/colecciones?${parametros}`), aColeccion);
 }
 
