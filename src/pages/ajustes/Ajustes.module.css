@@ -25,6 +25,10 @@
   animation-delay: 0.18s;
 }
 
+.grupo:nth-child(5) {
+  animation-delay: 0.24s;
+}
+
 .titulo {
   margin: var(--space-4) 0 0;
   font-size: 0.75rem;
@@ -101,6 +105,14 @@
   color: var(--color-error);
 }
 
+.errorTexto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-error);
+}
+
 .botones {
   display: flex;
   flex-wrap: wrap;
@@ -139,6 +151,10 @@
 
   .grupo:nth-child(4) {
     grid-area: 3 / 2;
+  }
+
+  .grupo:nth-child(5) {
+    grid-area: 3 / 1;
   }
 }
 

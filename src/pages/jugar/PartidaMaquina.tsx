@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import type { Rival } from '@/data/rivales';
 import { useAtajos } from '@/hooks/useAtajos';
 import { usePartida, type FinPartida } from '@/hooks/usePartida';
+import { useTableroFisico } from '@/hooks/useTableroFisico';
 import { Icon } from '@/components/ui/Icon';
 import { prepararRival } from '@/services/motores';
 import { describirJugada, type Bando } from '@/utils/ajedrez';
@@ -118,6 +119,14 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
   });
 
   const { historial, verJugada, vista } = partida;
+  const ultimaDelRival = [...historial].reverse().find((movimiento) => movimiento.color !== color[0]) ?? null;
+  const fisico = useTableroFisico({
+    fen: partida.fen,
+    activo: !partida.fin && vista === null,
+    ultimaDelRival,
+    alJugar: (jugada) => partida.jugar(jugada, avisarErrores),
+  });
+
   useAtajos({
     arrowleft: () => verJugada((vista ?? historial.length - 1) - 1),
     arrowright: () => verJugada((vista ?? historial.length - 1) + 1),
@@ -172,6 +181,14 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
             )}
           </div>
         </div>
+        {fisico.conectado && (
+          <p className={styles.fisico} role="status">
+            <Icon name="info" size={16} />
+            {fisico.sincronizado
+              ? 'Tablero Chessnut conectado: mueve las piezas en él.'
+              : 'Coloca las piezas del tablero como en la pantalla. Las luces marcan la jugada del rival.'}
+          </p>
+        )}
         <FilaJugador nombre={usuario?.nombreUsuario ?? 'Tú'} detalle={usuario ? `Rating ${usuario.rating}` : 'Invitado'} bando={color} historial={historial} />
       </div>
       <PanelPartida partida={partida} configuracion={configuracion} errorMotor={errorMotor} alCerrarError={() => setErrorMotor(null)} alCambiar={alCambiar} />
