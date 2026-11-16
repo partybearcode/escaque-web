@@ -10,10 +10,11 @@ import { useAtajos } from '@/hooks/useAtajos';
 import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePuzzle } from '@/hooks/usePuzzle';
+import { useTableroFisico } from '@/hooks/useTableroFisico';
 import { leerColeccion, leerPuzzles } from '@/services/coleccionService';
 import type { Coleccion, Puzzle } from '@/types';
 import { describirJugada, turnoDe } from '@/utils/ajedrez';
-import { decir, reproducir, vibrar } from '@/utils/sonidos';
+import { decir, reproducir, sonidoDeJugada, vibrar } from '@/utils/sonidos';
 import { guardarUltimo, marcarResuelto } from '@/utils/progreso';
 import { InfoTurno } from './componentes/InfoTurno';
 import { JugadaEscrita } from './componentes/JugadaEscrita';
@@ -81,7 +82,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
 
   const juego = usePuzzle(puzzle, {
     alMover(movimiento, autor) {
-      if (ajustes.sonido) reproducir(movimiento.captured ? 'capturar' : 'mover');
+      if (ajustes.sonido) reproducir(sonidoDeJugada(movimiento));
       anunciar(`${autor === 'rival' ? 'Tu rival juega' : 'Juegas'} ${describirJugada(movimiento)}`);
     },
     alFallar() {
@@ -98,6 +99,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
     },
   });
   const envio = useIntento(puzzle, juego, coleccion.local);
+  useTableroFisico({ fen: juego.fen, activo: juego.estado === 'jugando' && !juego.esperandoRival, ultimaDelRival: juego.ultima, alJugar: juego.jugar });
   const turno = turnoDe(puzzle.fen);
 
   useEffect(() => guardarUltimo(coleccion.id, numero), [coleccion.id, numero]);
