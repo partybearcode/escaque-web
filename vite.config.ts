@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 const MOTORES: Record<string, string> = {
@@ -107,6 +108,26 @@ function cargaInicialRapida(): Plugin {
   };
 }
 
+const NO_PRECARGAR = /^(motores\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
+
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    generateBundle(_opciones, bundle) {
+      const archivos = Object.keys(bundle).filter((archivo) => !NO_PRECARGAR.test(archivo) && archivo !== 'sw.js');
+      const publicos = readdirSync(fileURLToPath(new URL('./public', import.meta.url)), { recursive: true, withFileTypes: true })
+        .filter((entrada) => entrada.isFile())
+        .map((entrada) => `${entrada.parentPath.split('/public')[1] ?? ''}/${entrada.name}`);
+      const precarga = ['/', '/index.html', ...publicos, ...archivos.filter((archivo) => archivo !== 'index.html').map((archivo) => `/${archivo}`)];
+      const version = createHash('sha256').update(precarga.join()).digest('hex').slice(0, 10);
+      const plantilla = readFileSync(fileURLToPath(new URL('./pwa/sw.js', import.meta.url)), 'utf8');
+      const codigo = `const VERSION = '${version}';\nconst PRECARGA = ${JSON.stringify(precarga)};\n\n${plantilla}`;
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: codigo });
+    },
+  };
+}
+
 const FUERA_DEL_COMUN =
   /\/src\/(pages|components\/(juego|pgn)|components\/board\/(?!MiniTablero|temasTablero|juegosPiezas)|services\/(motores|chessnut)|hooks\/(usePartida|usePuzzle|useTableroFisico)|utils\/(ajedrez|pgn|material|chessnutPosicion|ajedrezLector)|data\/rivales)/;
 
@@ -116,7 +137,7 @@ function trozoDe(id: string): string | undefined {
 }
 
 export default defineConfig({
-  plugins: [react(), motoresAjedrez(), precargarFuentes(), cargaInicialRapida()],
+  plugins: [react(), motoresAjedrez(), precargarFuentes(), cargaInicialRapida(), serviceWorker()],
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
