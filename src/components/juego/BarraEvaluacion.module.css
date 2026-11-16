@@ -1,0 +1,35 @@
+.barra {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 18px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: #3a3a3a;
+}
+
+.alReves {
+  flex-direction: column-reverse;
+}
+
+.blancas {
+  width: 100%;
+  background: #f4f1e8;
+  transition: height 0.4s ease;
+}
+
+.texto {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -90deg;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #8a6100;
+  mix-blend-mode: difference;
+}
