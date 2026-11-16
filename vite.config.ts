@@ -1,6 +1,9 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import basicSsl from '@vitejs/plugin-basic-ssl';
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 const MOTORES: Record<string, string> = {
@@ -107,6 +110,45 @@ function cargaInicialRapida(): Plugin {
   };
 }
 
+const NO_PRECARGAR = /^(motores\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
+
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    generateBundle(_opciones, bundle) {
+      const archivos = Object.keys(bundle).filter((archivo) => !NO_PRECARGAR.test(archivo) && archivo !== 'sw.js');
+      const publicos = readdirSync(fileURLToPath(new URL('./public', import.meta.url)), { recursive: true, withFileTypes: true })
+        .filter((entrada) => entrada.isFile())
+        .map((entrada) => `${entrada.parentPath.split('/public')[1] ?? ''}/${entrada.name}`);
+      const precarga = ['/', '/index.html', ...publicos, ...archivos.filter((archivo) => archivo !== 'index.html').map((archivo) => `/${archivo}`)];
+      const version = createHash('sha256').update(precarga.join()).digest('hex').slice(0, 10);
+      const plantilla = readFileSync(fileURLToPath(new URL('./pwa/sw.js', import.meta.url)), 'utf8');
+      const codigo = `const VERSION = '${version}';\nconst PRECARGA = ${JSON.stringify(precarga)};\n\n${plantilla}`;
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: codigo });
+    },
+  };
+}
+
+const PUERTO_HTTPS = 4443;
+const PUERTO_HTTP = 4173;
+const CLAVE = fileURLToPath(new URL('./certificados/clave.pem', import.meta.url));
+const CERTIFICADO = fileURLToPath(new URL('./certificados/certificado.pem', import.meta.url));
+const CERTIFICADO_PROPIO = existsSync(CLAVE) && existsSync(CERTIFICADO);
+
+function redireccionHttps(): Plugin {
+  return {
+    name: 'redireccion-https',
+    configurePreviewServer() {
+      createServer((peticion, respuesta) => {
+        const servidor = (peticion.headers.host ?? 'localhost').split(':')[0];
+        respuesta.writeHead(301, { Location: `https://${servidor}:${PUERTO_HTTPS}${peticion.url ?? '/'}` });
+        respuesta.end();
+      }).listen(PUERTO_HTTP);
+    },
+  };
+}
+
 const FUERA_DEL_COMUN =
   /\/src\/(pages|components\/(juego|pgn)|components\/board\/(?!MiniTablero|temasTablero|juegosPiezas)|services\/(motores|chessnut)|hooks\/(usePartida|usePuzzle|useTableroFisico)|utils\/(ajedrez|pgn|material|chessnutPosicion|ajedrezLector)|data\/rivales)/;
 
@@ -115,8 +157,31 @@ function trozoDe(id: string): string | undefined {
   return undefined;
 }
 
-export default defineConfig({
-  plugins: [react(), motoresAjedrez(), precargarFuentes(), cargaInicialRapida()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    motoresAjedrez(),
+    precargarFuentes(),
+    cargaInicialRapida(),
+    serviceWorker(),
+    ...(mode === 'https' ? [...(CERTIFICADO_PROPIO ? [] : [basicSsl()]), redireccionHttps()] : []),
+  ],
+  preview:
+    mode === 'https'
+      ? {
+          host: true,
+          port: PUERTO_HTTPS,
+          strictPort: true,
+          https: CERTIFICADO_PROPIO ? { key: readFileSync(CLAVE), cert: readFileSync(CERTIFICADO) } : undefined,
+          proxy: {
+            '/api': {
+              target: 'http://localhost:8080',
+              changeOrigin: true,
+              configure: (proxy) => proxy.on('proxyReq', (peticion) => peticion.removeHeader('origin')),
+            },
+          },
+        }
+      : undefined,
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
@@ -129,4 +194,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },
-});
+}));
