@@ -131,7 +131,7 @@ export function Bienvenida() {
         </section>
 
         <p className={styles.legal}>
-          Al continuar aceptas las condiciones de uso. Sin cuenta tu progreso solo se guarda en este navegador. <Link to="/ayuda">Más información</Link>
+          Al continuar aceptas las condiciones de uso. Sin cuenta tu progreso solo se guarda en este navegador. <Link to="/ayuda">Más información en la ayuda</Link>
         </p>
       </main>
 

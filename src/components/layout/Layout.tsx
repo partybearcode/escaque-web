@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { useEstadoServidor } from '@/hooks/useEstadoServidor';
@@ -6,6 +6,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { comprobarServidor } from '@/services/api';
 import { BarraApp } from './BarraApp';
 import { BarraInferior } from './BarraInferior';
+import { CargandoPagina } from './CargandoPagina';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -47,7 +48,9 @@ export function Layout() {
       )}
       <main id="contenido" className={pathname.startsWith('/puzzle') ? `${styles.principal} ${styles.conTablero}` : styles.principal} tabIndex={-1}>
         <ErrorBoundary key={pathname}>
-          <Outlet />
+          <Suspense fallback={<CargandoPagina />}>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
       <Footer />

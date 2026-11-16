@@ -10,7 +10,7 @@ import { useTemas } from '@/hooks/useTemas';
 import { anadirPuzzle } from '@/services/coleccionService';
 import { buscarPuzzles, type FiltrosPuzzles } from '@/services/puzzleService';
 import type { Dificultad, Puzzle } from '@/types';
-import { textoTurno, turnoDe } from '@/utils/ajedrez';
+import { textoTurno, turnoDe } from '@/utils/turno';
 import styles from './AnadirPuzzles.module.css';
 
 interface AnadirPuzzlesProps {

@@ -1,29 +1,39 @@
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
-import { Admin } from '@/pages/admin/Admin';
-import { Ajustes } from '@/pages/ajustes/Ajustes';
-import { Ayuda } from '@/pages/ayuda/Ayuda';
-import { Bienvenida } from '@/pages/bienvenida/Bienvenida';
-import { ColeccionDetalle } from '@/pages/coleccion/ColeccionDetalle';
-import { EditarColeccion } from '@/pages/coleccion/EditarColeccion';
-import { Explorar } from '@/pages/explorar/Explorar';
-import { Inicio } from '@/pages/inicio/Inicio';
-import { Jugar } from '@/pages/jugar/Jugar';
-import { Login } from '@/pages/login/Login';
-import { ImportarLocal } from '@/pages/mis-colecciones/ImportarLocal';
-import { MisColecciones } from '@/pages/mis-colecciones/MisColecciones';
-import { NoEncontrada } from '@/pages/no-encontrada/NoEncontrada';
-import { Perfil } from '@/pages/perfil/Perfil';
-import { PuzzlePagina } from '@/pages/puzzle/PuzzlePagina';
-import { Registro } from '@/pages/registro/Registro';
+import { paginas } from './paginas';
 import { RutaAdmin } from './RutaAdmin';
 import { RutaPrivada } from './RutaPrivada';
 import { RutaPublica } from './RutaPublica';
 
+const Admin = paginas.Admin.componente;
+const Ajustes = paginas.Ajustes.componente;
+const Ayuda = paginas.Ayuda.componente;
+const Bienvenida = paginas.Bienvenida.componente;
+const ColeccionDetalle = paginas.ColeccionDetalle.componente;
+const EditarColeccion = paginas.EditarColeccion.componente;
+const Explorar = paginas.Explorar.componente;
+const Inicio = paginas.Inicio.componente;
+const Jugar = paginas.Jugar.componente;
+const Login = paginas.Login.componente;
+const ImportarLocal = paginas.ImportarLocal.componente;
+const MisColecciones = paginas.MisColecciones.componente;
+const NoEncontrada = paginas.NoEncontrada.componente;
+const Perfil = paginas.Perfil.componente;
+const PuzzlePagina = paginas.PuzzlePagina.componente;
+const Registro = paginas.Registro.componente;
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route index element={<Bienvenida />} />
+      <Route
+        index
+        element={
+          <Suspense fallback={null}>
+            <Bienvenida />
+          </Suspense>
+        }
+      />
       <Route element={<Layout />}>
         <Route path="inicio" element={<Inicio />} />
         <Route path="explorar" element={<Explorar />} />

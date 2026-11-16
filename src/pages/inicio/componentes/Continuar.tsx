@@ -59,6 +59,10 @@ export function Continuar() {
         </p>
         <ButtonLink to={`/puzzle/${coleccion.id}/${numero}`} variant="secundario" icon="play" pequeno>
           {seguir ? 'Seguir' : 'Empezar'}
+          <span className="visually-hidden">
+            {' '}
+            el puzzle {numero} de {coleccion.nombre}
+          </span>
         </ButtonLink>
       </div>
     </section>

@@ -11,6 +11,9 @@
 }
 
 .tablero {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   flex: none;
   width: 112px;
 }
