@@ -1,0 +1,98 @@
+.lista {
+  display: flex;
+  flex-direction: column;
+  height: 136px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  scrollbar-width: thin;
+}
+
+.turno {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr 1fr;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-s);
+}
+
+.turno:nth-child(even) {
+  background: var(--color-surface);
+}
+
+.numero,
+.hueco {
+  color: var(--color-text-muted);
+}
+
+.hueco {
+  padding: 0 var(--space-2);
+}
+
+.jugada {
+  justify-self: start;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.jugada:hover {
+  background: var(--color-divider);
+}
+
+.actual {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  animation: entrarJugada 0.18s ease-out;
+}
+
+.actual:hover {
+  background: var(--color-primary-hover);
+}
+
+.vacia {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+}
+
+@keyframes entrarJugada {
+  from {
+    transform: scale(0.85);
+  }
+}
+
+@media (max-width: 760px) {
+  .lista {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    height: 36px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .turno {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    padding: 0;
+  }
+
+  .turno:nth-child(even) {
+    background: transparent;
+  }
+
+  .vacia {
+    flex: none;
+  }
+}
