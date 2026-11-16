@@ -36,6 +36,27 @@ function motoresAjedrez(): Plugin {
   };
 }
 
+const FUENTES_PRINCIPALES = /^assets\/(figtree-latin-(400|600|700)|bricolage-grotesque-latin-700|jetbrains-mono-latin-500)-normal-.*\.woff2$/;
+
+function precargarFuentes(): Plugin {
+  return {
+    name: 'precargar-fuentes',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        return Object.keys(bundle ?? {})
+          .filter((archivo) => FUENTES_PRINCIPALES.test(archivo))
+          .map((archivo) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href: `/${archivo}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head' as const,
+          }));
+      },
+    },
+  };
+}
+
 const PAGINAS_POR_RUTA: Record<string, string> = {
   '/': 'bienvenida/Bienvenida',
   '/inicio': 'inicio/Inicio',
@@ -95,7 +116,7 @@ function trozoDe(id: string): string | undefined {
 }
 
 export default defineConfig({
-  plugins: [react(), motoresAjedrez(), cargaInicialRapida()],
+  plugins: [react(), motoresAjedrez(), precargarFuentes(), cargaInicialRapida()],
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
