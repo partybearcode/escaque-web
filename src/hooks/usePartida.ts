@@ -1,4 +1,4 @@
-import { Chess, type Move } from 'chess.js';
+import { Chess, type Move, type Square } from 'chess.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Rival } from '@/data/rivales';
 import { analizar, jugadaDelRival } from '@/services/motores';
@@ -54,6 +54,8 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
   const [fin, setFin] = useState<FinPartida | null>(null);
   const [pensando, setPensando] = useState(() => fenInicial.split(' ')[1] !== miLetra);
   const [premovimiento, setPremovimiento] = useState<Jugada | null>(null);
+  const [pista, setPista] = useState<[Square, Square] | null>(null);
+  const [buscandoPista, setBuscandoPista] = useState(false);
   const [evaluacion, setEvaluacion] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [vista, setVista] = useState<number | null>(null);
@@ -172,6 +174,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     const fenAntes = partida.current.fen();
     const movimiento = mover(jugada, 'jugador');
     if (!movimiento) return false;
+    setPista(null);
     setAviso(null);
     if (avisarErrores) void comprobarError(fenAntes, movimiento.after);
     pedirRival();
@@ -183,6 +186,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     setPensando(false);
     premovimientoGuardado.current = null;
     setPremovimiento(null);
+    setPista(null);
     setAviso(null);
   }
 
@@ -191,6 +195,30 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     setHistorial(partida.current.history({ verbose: true }));
     setVista(null);
     if (conEvaluacion) void evaluar();
+  }
+
+  function deshacer() {
+    const hayMias = partida.current.history({ verbose: true }).some((movimiento) => movimiento.color === miLetra);
+    if (fin?.motivo === 'abandono' || !hayMias) return;
+    cancelarRival();
+    setFin(null);
+    partida.current.undo();
+    if (partida.current.turn() !== miLetra) partida.current.undo();
+    mostrarPosicion();
+  }
+
+  async function pedirPista() {
+    if (!esMiTurno) return;
+    setBuscandoPista(true);
+    try {
+      const { mejor } = await analizar(partida.current.fen(), 900);
+      const jugada = uciAJugada(mejor);
+      setPista([jugada.from, jugada.to]);
+    } catch {
+      avisosActuales.current.alError?.('No se ha podido calcular la pista.');
+    } finally {
+      setBuscandoPista(false);
+    }
   }
 
   function abandonar() {
@@ -236,10 +264,15 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     pensando,
     esMiTurno,
     premovimiento,
+    pista,
+    buscandoPista,
     evaluacion,
     aviso,
+    puedeDeshacer: historial.some((movimiento) => movimiento.color === miLetra) && fin?.motivo !== 'abandono',
     jugar,
+    deshacer,
     reintentarRival: pedirRival,
+    pedirPista,
     abandonar,
     reiniciar,
     verJugada,
