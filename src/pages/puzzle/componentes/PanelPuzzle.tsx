@@ -147,6 +147,9 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
             <Button variant="secundario" icon="refresh" onClick={juego.empezar}>
               Repetir
             </Button>
+            <ButtonLink to={`/jugar?fen=${encodeURIComponent(juego.fen)}`} variant="secundario" icon="play">
+              Contra la máquina
+            </ButtonLink>
             <ButtonLink to={`/coleccion/${coleccion.id}`} variant="fantasma" className={styles.soloAncho}>
               Volver a la colección
             </ButtonLink>
@@ -165,11 +168,16 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
               Ver solución
             </Button>
           </div>
-          {siguiente && (
-            <ButtonLink to={siguiente} variant="fantasma" icon="skip" bloque>
-              Saltar puzzle
+          <div className={styles.acciones}>
+            <ButtonLink to={`/jugar?fen=${encodeURIComponent(puzzle.fen)}`} variant="fantasma" icon="play">
+              Contra la máquina
             </ButtonLink>
-          )}
+            {siguiente && (
+              <ButtonLink to={siguiente} variant="fantasma" icon="skip">
+                Saltar puzzle
+              </ButtonLink>
+            )}
+          </div>
         </>
       )}
 
