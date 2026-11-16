@@ -9,6 +9,7 @@ export function BarraInferior() {
   const pestanas: { to: string; texto: string; icono: IconName }[] = [
     { to: '/inicio', texto: 'Inicio', icono: 'home' },
     { to: '/explorar', texto: 'Explorar', icono: 'search' },
+    { to: '/jugar', texto: 'Jugar', icono: 'play' },
     { to: '/mis-colecciones', texto: 'Colecciones', icono: 'colecciones' },
     usuario ? { to: '/perfil', texto: 'Perfil', icono: 'user' } : { to: '/login', texto: 'Entrar', icono: 'user' },
   ];

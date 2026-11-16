@@ -8,6 +8,7 @@ import { ColeccionDetalle } from '@/pages/coleccion/ColeccionDetalle';
 import { EditarColeccion } from '@/pages/coleccion/EditarColeccion';
 import { Explorar } from '@/pages/explorar/Explorar';
 import { Inicio } from '@/pages/inicio/Inicio';
+import { Jugar } from '@/pages/jugar/Jugar';
 import { Login } from '@/pages/login/Login';
 import { ImportarLocal } from '@/pages/mis-colecciones/ImportarLocal';
 import { MisColecciones } from '@/pages/mis-colecciones/MisColecciones';
@@ -28,6 +29,7 @@ export function AppRoutes() {
         <Route path="explorar" element={<Explorar />} />
         <Route path="coleccion/:id" element={<ColeccionDetalle />} />
         <Route path="puzzle/:coleccionId/:numero" element={<PuzzlePagina />} />
+        <Route path="jugar" element={<Jugar />} />
         <Route path="ayuda" element={<Ayuda />} />
         <Route path="ajustes" element={<Ajustes />} />
         <Route element={<RutaPublica />}>
