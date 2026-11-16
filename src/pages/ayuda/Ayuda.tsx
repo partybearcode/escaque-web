@@ -197,6 +197,8 @@ export function Ayuda() {
                     Piezas {nombre}: {autor}, {licencia}.
                   </li>
                 ))}
+              <li>Retratos de los bots: estilo Lorelei de Lisa Wischofsky, CC0 1.0, generados con DiceBear (MIT).</li>
+              <li>Motores de juego: Stockfish (GPLv3) y Maia 3 (MIT).</li>
             </ul>
           </section>
         </div>
