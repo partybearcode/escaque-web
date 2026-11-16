@@ -1,7 +1,9 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 const MOTORES: Record<string, string> = {
@@ -128,6 +130,25 @@ function serviceWorker(): Plugin {
   };
 }
 
+const PUERTO_HTTPS = 4443;
+const PUERTO_HTTP = 4173;
+const CLAVE = fileURLToPath(new URL('./certificados/clave.pem', import.meta.url));
+const CERTIFICADO = fileURLToPath(new URL('./certificados/certificado.pem', import.meta.url));
+const CERTIFICADO_PROPIO = existsSync(CLAVE) && existsSync(CERTIFICADO);
+
+function redireccionHttps(): Plugin {
+  return {
+    name: 'redireccion-https',
+    configurePreviewServer() {
+      createServer((peticion, respuesta) => {
+        const servidor = (peticion.headers.host ?? 'localhost').split(':')[0];
+        respuesta.writeHead(301, { Location: `https://${servidor}:${PUERTO_HTTPS}${peticion.url ?? '/'}` });
+        respuesta.end();
+      }).listen(PUERTO_HTTP);
+    },
+  };
+}
+
 const FUERA_DEL_COMUN =
   /\/src\/(pages|components\/(juego|pgn)|components\/board\/(?!MiniTablero|temasTablero|juegosPiezas)|services\/(motores|chessnut)|hooks\/(usePartida|usePuzzle|useTableroFisico)|utils\/(ajedrez|pgn|material|chessnutPosicion|ajedrezLector)|data\/rivales)/;
 
@@ -136,8 +157,31 @@ function trozoDe(id: string): string | undefined {
   return undefined;
 }
 
-export default defineConfig({
-  plugins: [react(), motoresAjedrez(), precargarFuentes(), cargaInicialRapida(), serviceWorker()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    motoresAjedrez(),
+    precargarFuentes(),
+    cargaInicialRapida(),
+    serviceWorker(),
+    ...(mode === 'https' ? [...(CERTIFICADO_PROPIO ? [] : [basicSsl()]), redireccionHttps()] : []),
+  ],
+  preview:
+    mode === 'https'
+      ? {
+          host: true,
+          port: PUERTO_HTTPS,
+          strictPort: true,
+          https: CERTIFICADO_PROPIO ? { key: readFileSync(CLAVE), cert: readFileSync(CERTIFICADO) } : undefined,
+          proxy: {
+            '/api': {
+              target: 'http://localhost:8080',
+              changeOrigin: true,
+              configure: (proxy) => proxy.on('proxyReq', (peticion) => peticion.removeHeader('origin')),
+            },
+          },
+        }
+      : undefined,
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
@@ -150,4 +194,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },
-});
+}));

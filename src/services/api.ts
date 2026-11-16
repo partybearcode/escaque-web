@@ -1,6 +1,8 @@
 import { sesionGuardada } from './sesionGuardada';
 
-const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8080/api`;
+const URL_API =
+  import.meta.env.VITE_API_URL ||
+  (window.location.protocol === 'https:' ? `${window.location.origin}/api` : `${window.location.protocol}//${window.location.hostname}:8080/api`);
 const ESPERA_MAXIMA_MS = 10000;
 
 const MENSAJES_POR_ESTADO: Record<number, string> = {
