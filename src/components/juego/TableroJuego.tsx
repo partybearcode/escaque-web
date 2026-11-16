@@ -13,6 +13,7 @@ type PiezaCoronacion = 'wQ' | 'wR' | 'wB' | 'wN' | 'bQ' | 'bR' | 'bB' | 'bN';
 const COLUMNAS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const FILAS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 const DURACIONES: Record<Velocidad, number> = { lenta: 380, normal: 220, rapida: 110 };
+const MARCA_DERECHA = 'rgb(214 69 56 / 55%)';
 const PREMOVIMIENTO = 'rgb(42 100 166 / 55%)';
 const DURACION_RECHAZO_MS = 600;
 
@@ -29,6 +30,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const [encima, setEncima] = useState<Square | null>(null);
   const [coronarEn, setCoronarEn] = useState<Square | null>(null);
+  const [marcas, setMarcas] = useState<Square[]>([]);
   const [rechazo, setRechazo] = useState<Square | null>(null);
   const colores = estilosTema(ajustes.temaTablero);
   const duracion = ajustes.reducirAnimaciones ? 0 : DURACIONES[ajustes.velocidad];
@@ -55,6 +57,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
   function jugar(desde: Square, hasta: Square, promocion?: string): boolean {
     setSeleccion(null);
     setCoronarEn(null);
+    setMarcas([]);
     if (partida.esMiTurno && !destinosLegales(partida.posicion, desde).includes(hasta)) {
       rechazar(hasta);
       return false;
@@ -67,6 +70,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
   }
 
   function alPulsarCasilla(casilla: Square) {
+    setMarcas([]);
     if (bloqueado) return;
     if (repasando) {
       partida.verJugada(null);
@@ -97,7 +101,14 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
     return jugar(origen, destino, pieza[1].toLowerCase());
   }
 
+  function alPulsarDerecho(casilla: Square) {
+    setSeleccion(null);
+    partida.quitarPremovimiento();
+    setMarcas((actuales) => (actuales.includes(casilla) ? actuales.filter((marca) => marca !== casilla) : [...actuales, casilla]));
+  }
+
   const alReves = color === 'black';
+  const flechas = partida.pista ? [[partida.pista[0], partida.pista[1], MARCAS_TABLERO.flecha] as [Square, Square, string]] : [];
 
   return (
     <div className={ajustes.coordenadas ? styles.conCoordenadas : undefined}>
@@ -123,12 +134,16 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
           }}
           onPieceDragBegin={(_, casilla) => setSeleccion(casilla)}
           onSquareClick={alPulsarCasilla}
+          onSquareRightClick={alPulsarDerecho}
           onMouseOverSquare={(casilla) => setEncima(casilla)}
           onDragOverSquare={(casilla) => setEncima(casilla)}
+          areArrowsAllowed
+          customArrows={flechas}
+          customArrowColor={MARCAS_TABLERO.flecha}
           showBoardNotation={false}
           customLightSquareStyle={colores.claras}
           customDarkSquareStyle={colores.oscuras}
-          customSquareStyles={estilosCasillas(partida, posicionVista, posicionMia, seleccion, encima, rechazo, ajustes.mostrarJugadas)}
+          customSquareStyles={estilosCasillas(partida, posicionVista, posicionMia, seleccion, encima, marcas, rechazo, ajustes.mostrarJugadas)}
           customDropSquareStyle={{ boxShadow: MARCAS_TABLERO.encima }}
           customBoardStyle={{ borderRadius: '10px', boxShadow: '0 10px 28px rgb(0 0 0 / 20%)' }}
           customPieces={piezasDelJuego(ajustes.piezas)}
@@ -167,6 +182,7 @@ function estilosCasillas(
   posicionMia: Chess,
   seleccion: Square | null,
   encima: Square | null,
+  marcas: Square[],
   rechazo: Square | null,
   mostrarJugadas: boolean,
 ): Record<string, CSSProperties> {
@@ -181,6 +197,9 @@ function estilosCasillas(
     casillas[partida.premovimiento.from] = { backgroundColor: PREMOVIMIENTO };
     casillas[partida.premovimiento.to] = { backgroundColor: PREMOVIMIENTO };
   }
+  marcas.forEach((casilla) => {
+    casillas[casilla] = { ...casillas[casilla], backgroundColor: MARCA_DERECHA };
+  });
   if (seleccion && partida.vista === null) {
     casillas[seleccion] = { backgroundColor: MARCAS_TABLERO.seleccion };
     if (mostrarJugadas) {
