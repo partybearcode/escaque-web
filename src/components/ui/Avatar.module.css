@@ -9,6 +9,12 @@
   color: var(--color-on-primary);
   font-size: 0.8rem;
   font-weight: 700;
+  object-fit: cover;
+}
+
+.mediano {
+  width: 48px;
+  height: 48px;
 }
 
 .grande {

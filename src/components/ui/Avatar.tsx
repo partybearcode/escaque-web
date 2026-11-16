@@ -2,12 +2,15 @@ import styles from './Avatar.module.css';
 
 interface AvatarProps {
   nombre: string;
-  grande?: boolean;
+  imagen?: string;
+  tamano?: 'normal' | 'mediano' | 'grande';
 }
 
-export function Avatar({ nombre, grande }: AvatarProps) {
+export function Avatar({ nombre, imagen, tamano = 'normal' }: AvatarProps) {
+  const clases = tamano === 'normal' ? styles.avatar : `${styles.avatar} ${styles[tamano]}`;
+  if (imagen) return <img className={clases} src={imagen} alt="" width={34} height={34} decoding="async" />;
   return (
-    <span className={grande ? `${styles.avatar} ${styles.grande}` : styles.avatar} aria-hidden="true">
+    <span className={clases} aria-hidden="true">
       {nombre.slice(0, 2).toUpperCase()}
     </span>
   );
