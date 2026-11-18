@@ -11,9 +11,10 @@ interface FilaJugadorProps {
   bando: Bando;
   historial: Move[];
   pensando?: boolean;
+  frase?: { id: number; texto: string } | null;
 }
 
-export function FilaJugador({ nombre, retrato, detalle, bando, historial, pensando }: FilaJugadorProps) {
+export function FilaJugador({ nombre, retrato, detalle, bando, historial, pensando, frase }: FilaJugadorProps) {
   return (
     <div className={styles.jugador}>
       <span className={pensando ? `${styles.retrato} ${styles.retratoPensando}` : styles.retrato}>
@@ -34,6 +35,11 @@ export function FilaJugador({ nombre, retrato, detalle, bando, historial, pensan
             <i />
           </span>
         </span>
+      )}
+      {frase && (
+        <p key={frase.id} className={styles.bocadillo}>
+          <span>{frase.texto}</span>
+        </p>
       )}
     </div>
   );

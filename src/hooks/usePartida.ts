@@ -15,6 +15,7 @@ export interface AvisosPartida {
   alTerminar?(fin: FinPartida): void;
   alError?(mensaje: string): void;
   alCalificar?(calificacion: Calificacion, movimiento: Move): void;
+  alDeshacer?(): void;
 }
 
 interface OpcionesPartida {
@@ -226,6 +227,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     const quedan = partida.current.history().length;
     setPerdidas((actuales) => Object.fromEntries(Object.entries(actuales).filter(([indice]) => Number(indice) < quedan)));
     mostrarPosicion();
+    avisosActuales.current.alDeshacer?.();
   }
 
   async function pedirPista() {
