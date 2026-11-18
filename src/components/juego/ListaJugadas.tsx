@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import type { Move } from 'chess.js';
 import { sanEnEspanol } from '@/utils/ajedrez';
+import { CALIFICACIONES, type Calificacion } from '@/utils/revision';
 import styles from './ListaJugadas.module.css';
 
 interface ListaJugadasProps {
   historial: Move[];
   vista: number | null;
   blancasEmpiezan: boolean;
+  calificaciones?: Record<number, Calificacion>;
   alVer(indice: number | null): void;
 }
 
@@ -29,7 +31,7 @@ function agruparPorTurno(total: number, blancasEmpiezan: boolean): Turno[] {
   return turnos;
 }
 
-export function ListaJugadas({ historial, vista, blancasEmpiezan, alVer }: ListaJugadasProps) {
+export function ListaJugadas({ historial, vista, blancasEmpiezan, calificaciones = {}, alVer }: ListaJugadasProps) {
   const lista = useRef<HTMLOListElement>(null);
   const actual = vista ?? historial.length - 1;
 
@@ -45,6 +47,8 @@ export function ListaJugadas({ historial, vista, blancasEmpiezan, alVer }: Lista
 
   function boton(indice: number | null) {
     if (indice === null) return <span className={styles.hueco}>...</span>;
+    const calificacion = calificaciones[indice];
+    const simbolo = calificacion && CALIFICACIONES[calificacion].simbolo;
     return (
       <button
         type="button"
@@ -53,6 +57,12 @@ export function ListaJugadas({ historial, vista, blancasEmpiezan, alVer }: Lista
         onClick={() => alVer(indice === historial.length - 1 ? null : indice)}
       >
         {sanEnEspanol(historial[indice].san)}
+        {simbolo && (
+          <span className={`${styles.marca} ${styles[calificacion]}`}>
+            {simbolo}
+            <span className="visually-hidden">, {CALIFICACIONES[calificacion].nombre.toLowerCase()}</span>
+          </span>
+        )}
       </button>
     );
   }

@@ -6,6 +6,7 @@ import { MARCAS_TABLERO, estilosTema } from '@/components/board/temasTablero';
 import { useAjustes, type Velocidad } from '@/context/AjustesContext';
 import type { Partida } from '@/hooks/usePartida';
 import { casillaDelRey, describirCasilla, destinosLegales, esCoronacion, fenConPremovimiento, type Bando } from '@/utils/ajedrez';
+import { MarcaCalificacion } from './MarcaCalificacion';
 import styles from './TableroJuego.module.css';
 
 type PiezaCoronacion = 'wQ' | 'wR' | 'wB' | 'wN' | 'bQ' | 'bR' | 'bB' | 'bN';
@@ -39,6 +40,13 @@ export function TableroJuego({ partida, color, orientacion, alDescribir, alRecha
   const posicionMia = conMiTurno(partida.fen, color);
   const repasando = partida.vista !== null;
   const fenMostrado = !repasando && partida.premovimiento ? fenConPremovimiento(partida.fen, partida.premovimiento) : partida.fenVista;
+  const indiceMarca = partida.vista ?? ultimaDelJugador(partida.historial, color);
+  const movimientoMarcado = partida.historial[indiceMarca];
+  const marcaVisible =
+    movimientoMarcado?.color === color[0] &&
+    posicionVista.get(movimientoMarcado.to)?.color === color[0] &&
+    (repasando || partida.premovimiento?.from !== movimientoMarcado.to);
+  const calificacion = marcaVisible ? partida.calificaciones[indiceMarca] : undefined;
 
   useEffect(() => {
     if (!rechazo) return;
@@ -150,10 +158,18 @@ export function TableroJuego({ partida, color, orientacion, alDescribir, alRecha
           customPieces={piezasDelJuego(ajustes.piezas)}
           animationDuration={duracion}
         />
+        {calificacion && <MarcaCalificacion key={indiceMarca} calificacion={calificacion} casilla={movimientoMarcado.to} orientacion={orientacion} />}
       </div>
       {ajustes.coordenadas && <Coordenadas valores={alReves ? [...COLUMNAS].reverse() : COLUMNAS} className={styles.columnas} />}
     </div>
   );
+}
+
+function ultimaDelJugador(historial: Partida['historial'], color: Bando): number {
+  for (let indice = historial.length - 1; indice >= 0; indice -= 1) {
+    if (historial[indice].color === color[0]) return indice;
+  }
+  return -1;
 }
 
 function conMiTurno(fen: string, color: Bando): Chess {

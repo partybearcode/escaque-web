@@ -97,7 +97,13 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
 
       <div className={styles.jugadas}>
         <p className={styles.etiqueta}>Jugadas</p>
-        <ListaJugadas historial={historial} vista={vista} blancasEmpiezan={fenInicial.split(' ')[1] === 'w'} alVer={partida.verJugada} />
+        <ListaJugadas
+          historial={historial}
+          vista={vista}
+          blancasEmpiezan={fenInicial.split(' ')[1] === 'w'}
+          calificaciones={partida.calificaciones}
+          alVer={partida.verJugada}
+        />
         <div className={styles.navegacion}>
           <button type="button" onClick={() => partida.verJugada(-1)} disabled={actual < 0} aria-label="Ir al principio" className={styles.haciaAtras}>
             <Icon name="chevron" size={18} />
