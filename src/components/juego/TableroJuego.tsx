@@ -21,11 +21,12 @@ interface TableroJuegoProps {
   partida: Partida;
   color: Bando;
   avisarErrores: boolean;
+  orientacion: Bando;
   alDescribir(texto: string): void;
   alRechazar(texto: string): void;
 }
 
-export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRechazar }: TableroJuegoProps) {
+export function TableroJuego({ partida, color, avisarErrores, orientacion, alDescribir, alRechazar }: TableroJuegoProps) {
   const { ajustes } = useAjustes();
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const [encima, setEncima] = useState<Square | null>(null);
@@ -108,7 +109,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
     setMarcas((actuales) => (actuales.includes(casilla) ? actuales.filter((marca) => marca !== casilla) : [...actuales, casilla]));
   }
 
-  const alReves = color === 'black';
+  const alReves = orientacion === 'black';
   const flechas = partida.pista ? [[partida.pista[0], partida.pista[1], MARCAS_TABLERO.flecha] as [Square, Square, string]] : [];
 
   return (
@@ -118,7 +119,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
         <Chessboard
           id="partida"
           position={fenMostrado}
-          boardOrientation={color}
+          boardOrientation={orientacion}
           arePiecesDraggable={!bloqueado && !repasando}
           isDraggablePiece={({ piece, sourceSquare }) => piece[0] === color[0] && sourceSquare !== partida.premovimiento?.to}
           autoPromoteToQueen={false}
