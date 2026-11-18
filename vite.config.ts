@@ -192,6 +192,7 @@ export default defineConfig(({ mode }) => ({
   build: { rolldownOptions: { output: { manualChunks: trozoDe }, checks: { bundlerTimings: false } } },
   test: {
     environment: 'jsdom',
+    pool: 'vmThreads',
     setupFiles: ['./src/test/setup.ts'],
   },
 }));
