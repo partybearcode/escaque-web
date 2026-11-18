@@ -36,12 +36,18 @@ export function Jugar() {
     nuevos.set('rival', rival.id);
     setParams(nuevos, { replace: true });
     setConfiguracion({ rival, color: bando, fenInicial: fenPuzzle ?? POSICION_INICIAL, avisarErrores, verVentaja, desdePuzzle: Boolean(fenPuzzle) });
+    window.scrollTo(0, 0);
+  }
+
+  function cambiarRival() {
+    setConfiguracion(null);
+    window.scrollTo(0, 0);
   }
 
   if (configuracion) {
     return (
       <Suspense fallback={<CargandoPagina />}>
-        <PartidaMaquina key={JSON.stringify(configuracion)} configuracion={configuracion} alCambiar={() => setConfiguracion(null)} />
+        <PartidaMaquina key={JSON.stringify(configuracion)} configuracion={configuracion} alCambiar={cambiarRival} />
       </Suspense>
     );
   }
