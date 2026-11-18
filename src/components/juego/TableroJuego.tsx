@@ -20,13 +20,12 @@ const DURACION_RECHAZO_MS = 600;
 interface TableroJuegoProps {
   partida: Partida;
   color: Bando;
-  avisarErrores: boolean;
   orientacion: Bando;
   alDescribir(texto: string): void;
   alRechazar(texto: string): void;
 }
 
-export function TableroJuego({ partida, color, avisarErrores, orientacion, alDescribir, alRechazar }: TableroJuegoProps) {
+export function TableroJuego({ partida, color, orientacion, alDescribir, alRechazar }: TableroJuegoProps) {
   const { ajustes } = useAjustes();
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const [encima, setEncima] = useState<Square | null>(null);
@@ -64,7 +63,7 @@ export function TableroJuego({ partida, color, avisarErrores, orientacion, alDes
       rechazar(hasta);
       return false;
     }
-    return partida.jugar({ from: desde, to: hasta, promocion }, avisarErrores);
+    return partida.jugar({ from: desde, to: hasta, promocion });
   }
 
   function esMia(casilla: Square): boolean {

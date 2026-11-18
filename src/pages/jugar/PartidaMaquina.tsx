@@ -111,6 +111,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
     rival,
     eloJugador: usuario?.rating ?? 1500,
     conEvaluacion: verVentaja,
+    avisarErrores,
     avisos: {
       alMover(movimiento, autor) {
         if (ajustes.sonido) reproducir(sonidoDeJugada(movimiento));
@@ -132,7 +133,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
     fen: partida.fen,
     activo: !partida.fin && vista === null,
     ultimaDelRival,
-    alJugar: (jugada) => partida.jugar(jugada, avisarErrores),
+    alJugar: (jugada) => partida.jugar(jugada),
   });
 
   useAtajos({
@@ -170,7 +171,6 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
             <TableroJuego
               partida={partida}
               color={color}
-              avisarErrores={avisarErrores}
               orientacion={orientacion}
               alDescribir={anunciar}
               alRechazar={(texto) => {
