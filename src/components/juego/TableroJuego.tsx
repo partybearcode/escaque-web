@@ -5,7 +5,7 @@ import { piezasDelJuego } from '@/components/board/juegosPiezas';
 import { MARCAS_TABLERO, estilosTema } from '@/components/board/temasTablero';
 import { useAjustes, type Velocidad } from '@/context/AjustesContext';
 import type { Partida } from '@/hooks/usePartida';
-import { casillaDelRey, describirCasilla, destinosLegales, esCoronacion, type Bando } from '@/utils/ajedrez';
+import { casillaDelRey, describirCasilla, destinosLegales, esCoronacion, fenConPremovimiento, type Bando } from '@/utils/ajedrez';
 import styles from './TableroJuego.module.css';
 
 type PiezaCoronacion = 'wQ' | 'wR' | 'wB' | 'wN' | 'bQ' | 'bR' | 'bB' | 'bN';
@@ -21,11 +21,12 @@ interface TableroJuegoProps {
   partida: Partida;
   color: Bando;
   avisarErrores: boolean;
+  orientacion: Bando;
   alDescribir(texto: string): void;
   alRechazar(texto: string): void;
 }
 
-export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRechazar }: TableroJuegoProps) {
+export function TableroJuego({ partida, color, avisarErrores, orientacion, alDescribir, alRechazar }: TableroJuegoProps) {
   const { ajustes } = useAjustes();
   const [seleccion, setSeleccion] = useState<Square | null>(null);
   const [encima, setEncima] = useState<Square | null>(null);
@@ -38,6 +39,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
   const posicionVista = partida.vista === null ? partida.posicion : new Chess(partida.fenVista);
   const posicionMia = conMiTurno(partida.fen, color);
   const repasando = partida.vista !== null;
+  const fenMostrado = !repasando && partida.premovimiento ? fenConPremovimiento(partida.fen, partida.premovimiento) : partida.fenVista;
 
   useEffect(() => {
     if (!rechazo) return;
@@ -107,7 +109,7 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
     setMarcas((actuales) => (actuales.includes(casilla) ? actuales.filter((marca) => marca !== casilla) : [...actuales, casilla]));
   }
 
-  const alReves = color === 'black';
+  const alReves = orientacion === 'black';
   const flechas = partida.pista ? [[partida.pista[0], partida.pista[1], MARCAS_TABLERO.flecha] as [Square, Square, string]] : [];
 
   return (
@@ -116,10 +118,10 @@ export function TableroJuego({ partida, color, avisarErrores, alDescribir, alRec
       <div className={styles.tablero} onMouseLeave={() => setEncima(null)}>
         <Chessboard
           id="partida"
-          position={partida.fenVista}
-          boardOrientation={color}
+          position={fenMostrado}
+          boardOrientation={orientacion}
           arePiecesDraggable={!bloqueado && !repasando}
-          isDraggablePiece={({ piece }) => piece[0] === color[0]}
+          isDraggablePiece={({ piece, sourceSquare }) => piece[0] === color[0] && sourceSquare !== partida.premovimiento?.to}
           autoPromoteToQueen={false}
           promotionDialogVariant="modal"
           showPromotionDialog={Boolean(coronarEn)}

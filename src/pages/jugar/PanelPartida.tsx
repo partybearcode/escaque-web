@@ -17,9 +17,10 @@ interface PanelPartidaProps {
   errorMotor: string | null;
   alCerrarError(): void;
   alCambiar(): void;
+  alGirar(): void;
 }
 
-export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError, alCambiar }: PanelPartidaProps) {
+export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError, alCambiar, alGirar }: PanelPartidaProps) {
   const [confirmar, setConfirmar] = useState(false);
   const { rival, color, fenInicial } = configuracion;
   const { fin, historial, vista } = partida;
@@ -97,30 +98,25 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
       <div className={styles.jugadas}>
         <p className={styles.etiqueta}>Jugadas</p>
         <ListaJugadas historial={historial} vista={vista} blancasEmpiezan={fenInicial.split(' ')[1] === 'w'} alVer={partida.verJugada} />
-        {historial.length > 0 && (
-          <div className={styles.navegacion}>
-            <button type="button" onClick={() => partida.verJugada(-1)} disabled={actual < 0} aria-label="Ir al principio" className={styles.haciaAtras}>
-              <Icon name="chevron" size={18} />
-              <Icon name="chevron" size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => partida.verJugada(actual - 1)}
-              disabled={actual < 0}
-              aria-label="Jugada anterior"
-              className={styles.haciaAtras}
-            >
-              <Icon name="chevron" size={18} />
-            </button>
-            <button type="button" onClick={() => partida.verJugada(actual + 1)} disabled={vista === null} aria-label="Jugada siguiente">
-              <Icon name="chevron" size={18} />
-            </button>
-            <button type="button" onClick={() => partida.verJugada(null)} disabled={vista === null} aria-label="Ir a la última jugada">
-              <Icon name="chevron" size={18} />
-              <Icon name="chevron" size={18} />
-            </button>
-          </div>
-        )}
+        <div className={styles.navegacion}>
+          <button type="button" onClick={() => partida.verJugada(-1)} disabled={actual < 0} aria-label="Ir al principio" className={styles.haciaAtras}>
+            <Icon name="chevron" size={18} />
+            <Icon name="chevron" size={18} />
+          </button>
+          <button type="button" onClick={() => partida.verJugada(actual - 1)} disabled={actual < 0} aria-label="Jugada anterior" className={styles.haciaAtras}>
+            <Icon name="chevron" size={18} />
+          </button>
+          <button type="button" onClick={() => partida.verJugada(actual + 1)} disabled={vista === null} aria-label="Jugada siguiente">
+            <Icon name="chevron" size={18} />
+          </button>
+          <button type="button" onClick={() => partida.verJugada(null)} disabled={vista === null} aria-label="Ir a la última jugada">
+            <Icon name="chevron" size={18} />
+            <Icon name="chevron" size={18} />
+          </button>
+          <button type="button" onClick={alGirar} aria-label="Girar el tablero" title="Girar el tablero">
+            <Icon name="flip" size={18} />
+          </button>
+        </div>
       </div>
 
       {fin ? (
@@ -161,7 +157,7 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
           Volver a los puzzles
         </ButtonLink>
       )}
-      <p className={styles.atajos}>Atajos: flechas para repasar, H pista, U deshacer</p>
+      <p className={styles.atajos}>Atajos: flechas para repasar, H pista, U deshacer, F girar el tablero</p>
 
       <ConfirmDialog
         abierto={confirmar}

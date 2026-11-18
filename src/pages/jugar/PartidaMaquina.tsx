@@ -92,6 +92,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
   const [errorMotor, setErrorMotor] = useState<string | null>(null);
   const [nota, setNota] = useState<string | null>(null);
   const [finCerrado, setFinCerrado] = useState<FinPartida | null>(null);
+  const [girado, setGirado] = useState(false);
 
   useEffect(() => {
     if (!nota) return;
@@ -139,22 +140,30 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
     arrowright: () => verJugada((vista ?? historial.length - 1) + 1),
     h: () => void partida.pedirPista(),
     u: partida.deshacer,
+    f: () => setGirado((actual) => !actual),
   });
 
   const rivalBando: Bando = color === 'white' ? 'black' : 'white';
+  const orientacion: Bando = girado ? rivalBando : color;
   const gana = Boolean(partida.fin && 'ganador' in partida.fin && partida.fin.ganador === color);
+  const filaRival = (
+    <FilaJugador
+      nombre={rival.nombre}
+      retrato={rival.retrato}
+      detalle={`ELO ${rival.elo}`}
+      bando={rivalBando}
+      historial={historial}
+      pensando={partida.pensando}
+    />
+  );
+  const filaJugador = (
+    <FilaJugador nombre={usuario?.nombreUsuario ?? 'Tú'} detalle={usuario ? `Rating ${usuario.rating}` : 'Invitado'} bando={color} historial={historial} />
+  );
 
   return (
     <div className={styles.partida}>
       <div className={styles.columnaTablero}>
-        <FilaJugador
-          nombre={rival.nombre}
-          retrato={rival.retrato}
-          detalle={`ELO ${rival.elo}`}
-          bando={rivalBando}
-          historial={historial}
-          pensando={partida.pensando}
-        />
+        {girado ? filaJugador : filaRival}
         <div className={styles.conBarra}>
           {verVentaja && <BarraEvaluacion puntos={partida.evaluacion} color={color} />}
           <div className={styles.tablero}>
@@ -162,6 +171,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
               partida={partida}
               color={color}
               avisarErrores={avisarErrores}
+              orientacion={orientacion}
               alDescribir={anunciar}
               alRechazar={(texto) => {
                 setNota(texto);
@@ -196,9 +206,16 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
               : 'Coloca las piezas del tablero como en la pantalla. Las luces marcan la jugada del rival.'}
           </p>
         )}
-        <FilaJugador nombre={usuario?.nombreUsuario ?? 'Tú'} detalle={usuario ? `Rating ${usuario.rating}` : 'Invitado'} bando={color} historial={historial} />
+        {girado ? filaRival : filaJugador}
       </div>
-      <PanelPartida partida={partida} configuracion={configuracion} errorMotor={errorMotor} alCerrarError={() => setErrorMotor(null)} alCambiar={alCambiar} />
+      <PanelPartida
+        partida={partida}
+        configuracion={configuracion}
+        errorMotor={errorMotor}
+        alCerrarError={() => setErrorMotor(null)}
+        alCambiar={alCambiar}
+        alGirar={() => setGirado((actual) => !actual)}
+      />
       <p className="visually-hidden" aria-live="polite">
         {anuncio}
       </p>

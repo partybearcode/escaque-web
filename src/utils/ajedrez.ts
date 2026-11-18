@@ -108,3 +108,24 @@ export function casillaDelRey(partida: Chess): Square | null {
 export function esCoronacion(partida: Chess, desde: Square, hasta: Square): boolean {
   return partida.moves({ square: desde, verbose: true }).some((movimiento) => movimiento.to === hasta && Boolean(movimiento.promotion));
 }
+
+export function fenConPremovimiento(fen: string, { from, to, promocion }: Jugada): string {
+  const tablero = new Chess(fen);
+  const pieza = tablero.get(from);
+  if (!pieza) return fen;
+  tablero.remove(from);
+  const corona = pieza.type === 'p' && (to[1] === '8' || to[1] === '1');
+  tablero.put(corona ? { type: (promocion ?? 'q') as 'q', color: pieza.color } : pieza, to);
+  const enroque = pieza.type === 'k' && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2;
+  if (enroque) {
+    const fila = from[1];
+    const torreDesde = (to[0] === 'g' ? `h${fila}` : `a${fila}`) as Square;
+    const torreHasta = (to[0] === 'g' ? `f${fila}` : `d${fila}`) as Square;
+    const torre = tablero.get(torreDesde);
+    if (torre) {
+      tablero.remove(torreDesde);
+      tablero.put(torre, torreHasta);
+    }
+  }
+  return tablero.fen();
+}
