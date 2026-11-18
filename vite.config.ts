@@ -185,11 +185,11 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
-      { find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/wasm' },
+      { find: /^onnxruntime-web$/, replacement: fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', import.meta.url)) },
     ],
   },
   worker: { format: 'es' },
-  build: { rolldownOptions: { output: { manualChunks: trozoDe } } },
+  build: { rolldownOptions: { output: { manualChunks: trozoDe }, checks: { bundlerTimings: false } } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
