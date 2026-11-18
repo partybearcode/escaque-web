@@ -97,7 +97,7 @@ function cargaInicialRapida(): Plugin {
           const trozo = trozos.find((t) => t.facadeModuleId?.endsWith(`/src/pages/${pagina}.tsx`));
           if (trozo) rutas[ruta] = archivosDe(trozo.fileName).filter((archivo) => !yaCargados.has(archivo));
         }
-        const script = `(function(){var r=${JSON.stringify(rutas)},p=location.pathname,l=r[p]||r[Object.keys(r).find(function(k){return k.endsWith('/')&&k!=='/'&&p.startsWith(k)})];(l||[]).forEach(function(a){var e=document.createElement('link');if(a.endsWith('.css')){e.rel='preload';e.as='style'}else e.rel='modulepreload';e.href='/'+a;document.head.appendChild(e)})})();`;
+        const script = `(function(){var r=${JSON.stringify(rutas)},p=location.pathname,l=r[p]||r[Object.keys(r).find(function(k){return k.endsWith('/')&&k!=='/'&&p.startsWith(k)})];(l||[]).forEach(function(a){var e=document.createElement('link');if(a.endsWith('.css')){e.rel='preload';e.as='style';e.crossOrigin=''}else e.rel='modulepreload';e.href='/'+a;document.head.appendChild(e)})})();`;
         let resultado = html.replace('</head>', `<script>${script}</script></head>`);
         for (const salida of Object.values(bundle)) {
           if (salida.type !== 'asset' || !salida.fileName.endsWith('.css') || !yaCargados.has(salida.fileName)) continue;
