@@ -195,6 +195,28 @@
   color: var(--color-text-muted);
 }
 
+.apertura {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: entrarMensaje 0.22s ease-out;
+}
+
+.apertura svg {
+  flex: none;
+}
+
+.apertura span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .navegacion {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
