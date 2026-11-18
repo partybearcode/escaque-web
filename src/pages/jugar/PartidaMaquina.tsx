@@ -7,6 +7,7 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { Button } from '@/components/ui/Button';
 import { useAjustes } from '@/context/AjustesContext';
 import { useAuth } from '@/context/AuthContext';
+import { fraseDelRival, type MomentoFrase } from '@/data/frasesBots';
 import type { Rival } from '@/data/rivales';
 import { useAtajos } from '@/hooks/useAtajos';
 import { usePartida, type FinPartida } from '@/hooks/usePartida';
@@ -94,6 +95,17 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
   const [nota, setNota] = useState<string | null>(null);
   const [finCerrado, setFinCerrado] = useState<FinPartida | null>(null);
   const [girado, setGirado] = useState(false);
+  const [frase, setFrase] = useState<{ id: number; texto: string } | null>(() => ({ id: 0, texto: fraseDelRival(rival, 'inicio') }));
+
+  useEffect(() => {
+    if (!frase) return;
+    const id = window.setTimeout(() => setFrase(null), 3600);
+    return () => window.clearTimeout(id);
+  }, [frase]);
+
+  function decirRival(momento: MomentoFrase) {
+    setFrase((anterior) => ({ id: (anterior?.id ?? 0) + 1, texto: fraseDelRival(rival, momento) }));
+  }
 
   useEffect(() => {
     if (!nota) return;
@@ -118,12 +130,32 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
         if (ajustes.sonido) reproducir(sonidoDeJugada(movimiento));
         if (autor === 'rival' && ajustes.vibracion && movimiento.san.includes('+')) vibrar(60);
         anunciar(`${autor === 'rival' ? `${rival.nombre} juega` : 'Juegas'} ${describirJugada(movimiento)}`);
+        const jaque = movimiento.san.includes('+');
+        const momento: MomentoFrase | null =
+          autor === 'rival'
+            ? jaque
+              ? 'jaqueDado'
+              : movimiento.captured
+                ? 'capturaRival'
+                : null
+            : jaque
+              ? 'jaqueRecibido'
+              : movimiento.captured
+                ? 'capturaJugador'
+                : null;
+        if (momento && Math.random() < 0.6) decirRival(momento);
       },
       alTerminar(fin) {
         const gano = 'ganador' in fin && fin.ganador === color;
         if (ajustes.sonido) reproducir(!('ganador' in fin) ? 'final' : gano ? 'acierto' : 'fallo');
         anunciar(textoFin(fin, color).titulo);
+        decirRival(!('ganador' in fin) ? 'tablas' : gano ? 'ganaJugador' : 'ganaRival');
       },
+      alCalificar(calificacion) {
+        if (calificacion === 'grave') decirRival('errorJugador');
+        else if (calificacion === 'mejor' && Math.random() < 0.15) decirRival('buenaJugador');
+      },
+      alDeshacer: () => decirRival('deshacer'),
       alError: setErrorMotor,
     },
   });
@@ -156,6 +188,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
       bando={rivalBando}
       historial={historial}
       pensando={partida.pensando}
+      frase={frase}
     />
   );
   const filaJugador = (
