@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import type { Rival } from '@/data/rivales';
 import { useAtajos } from '@/hooks/useAtajos';
 import { usePartida, type FinPartida } from '@/hooks/usePartida';
+import { contarCalificaciones } from '@/utils/revision';
 import { useTableroFisico } from '@/hooks/useTableroFisico';
 import { Icon } from '@/components/ui/Icon';
 import { prepararRival } from '@/services/motores';
@@ -111,6 +112,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
     rival,
     eloJugador: usuario?.rating ?? 1500,
     conEvaluacion: verVentaja,
+    avisarErrores,
     avisos: {
       alMover(movimiento, autor) {
         if (ajustes.sonido) reproducir(sonidoDeJugada(movimiento));
@@ -132,7 +134,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
     fen: partida.fen,
     activo: !partida.fin && vista === null,
     ultimaDelRival,
-    alJugar: (jugada) => partida.jugar(jugada, avisarErrores),
+    alJugar: (jugada) => partida.jugar(jugada),
   });
 
   useAtajos({
@@ -159,6 +161,7 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
   const filaJugador = (
     <FilaJugador nombre={usuario?.nombreUsuario ?? 'Tú'} detalle={usuario ? `Rating ${usuario.rating}` : 'Invitado'} bando={color} historial={historial} />
   );
+  const misCalificaciones = Object.values(partida.calificaciones);
 
   return (
     <div className={styles.partida}>
@@ -170,7 +173,6 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
             <TableroJuego
               partida={partida}
               color={color}
-              avisarErrores={avisarErrores}
               orientacion={orientacion}
               alDescribir={anunciar}
               alRechazar={(texto) => {
@@ -185,6 +187,8 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
                 fin={partida.fin}
                 color={color}
                 rival={rival.nombre}
+                resumen={misCalificaciones.length ? contarCalificaciones(misCalificaciones) : null}
+                precision={partida.precision}
                 alRepetir={partida.reiniciar}
                 alCambiar={alCambiar}
                 alCerrar={() => setFinCerrado(partida.fin)}

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Rival } from '@/data/rivales';
 import { analizar, jugadaDelRival } from '@/services/motores';
 import { uciAJugada, type Bando, type Jugada } from '@/utils/ajedrez';
+import { calificarPerdida, perdidaDeVentaja, precisionMedia, type Calificacion } from '@/utils/revision';
 
 export type FinPartida =
   | { motivo: 'mate'; ganador: Bando }
@@ -13,6 +14,7 @@ export interface AvisosPartida {
   alMover?(movimiento: Move, autor: 'jugador' | 'rival'): void;
   alTerminar?(fin: FinPartida): void;
   alError?(mensaje: string): void;
+  alCalificar?(calificacion: Calificacion, movimiento: Move): void;
 }
 
 interface OpcionesPartida {
@@ -21,11 +23,12 @@ interface OpcionesPartida {
   rival: Rival;
   eloJugador: number;
   conEvaluacion?: boolean;
+  avisarErrores?: boolean;
   avisos?: AvisosPartida;
 }
 
 const PAUSA_MINIMA_MS = 450;
-const PERDIDA_GRAVE = 150;
+const TIEMPO_REVISION_MS = 300;
 
 function finDe(partida: Chess): FinPartida | null {
   if (partida.isCheckmate()) return { motivo: 'mate', ganador: partida.turn() === 'w' ? 'black' : 'white' };
@@ -42,7 +45,7 @@ function puntosParaBlancas(fen: string, puntos: number | null, mate: number | nu
   return signo * (puntos ?? 0);
 }
 
-export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion = false, avisos = {} }: OpcionesPartida) {
+export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion = false, avisarErrores = false, avisos = {} }: OpcionesPartida) {
   const miLetra = color[0];
   const partida = useRef(new Chess(fenInicial));
   const avisosActuales = useRef(avisos);
@@ -59,6 +62,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
   const [evaluacion, setEvaluacion] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [vista, setVista] = useState<number | null>(null);
+  const [perdidas, setPerdidas] = useState<Record<number, number>>({});
 
   useEffect(() => {
     avisosActuales.current = avisos;
@@ -67,6 +71,10 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
   const posicion = useMemo(() => new Chess(fen), [fen]);
   const esMiTurno = posicion.turn() === miLetra && !fin && !pensando;
   const ultima = historial.at(-1) ?? null;
+  const calificaciones = useMemo(
+    () => Object.fromEntries(Object.entries(perdidas).map(([indice, perdida]) => [indice, calificarPerdida(perdida)])) as Record<number, Calificacion>,
+    [perdidas],
+  );
 
   const evaluar = useCallback(async () => {
     const fenActual = partida.current.fen();
@@ -78,6 +86,29 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     }
   }, []);
 
+  const revisar = useCallback(
+    async (movimiento: Move, indice: number) => {
+      try {
+        const [antes, despues] = await Promise.all([analizar(movimiento.before, TIEMPO_REVISION_MS), analizar(movimiento.after, TIEMPO_REVISION_MS)]);
+        if (partida.current.history({ verbose: true })[indice]?.after !== movimiento.after) return;
+        const signo = color === 'white' ? 1 : -1;
+        const perdida = perdidaDeVentaja(
+          signo * puntosParaBlancas(movimiento.before, antes.puntos, antes.mate),
+          signo * puntosParaBlancas(movimiento.after, despues.puntos, despues.mate),
+        );
+        const calificacion = calificarPerdida(perdida);
+        setPerdidas((actuales) => ({ ...actuales, [indice]: perdida }));
+        avisosActuales.current.alCalificar?.(calificacion, movimiento);
+        if (avisarErrores && (calificacion === 'error' || calificacion === 'grave')) {
+          setAviso('Esa jugada deja algo colgando. Puedes deshacerla y pensarlo otra vez.');
+        }
+      } catch {
+        setAviso(null);
+      }
+    },
+    [color, avisarErrores],
+  );
+
   const mover = useCallback(
     (jugada: Jugada, autor: 'jugador' | 'rival'): Move | null => {
       let movimiento: Move;
@@ -86,10 +117,12 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
       } catch {
         return null;
       }
+      const historialNuevo = partida.current.history({ verbose: true });
       setFen(partida.current.fen());
-      setHistorial(partida.current.history({ verbose: true }));
+      setHistorial(historialNuevo);
       setVista(null);
       avisosActuales.current.alMover?.(movimiento, autor);
+      if (autor === 'jugador') void revisar(movimiento, historialNuevo.length - 1);
       const terminada = finDe(partida.current);
       if (terminada) {
         setFin(terminada);
@@ -98,7 +131,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
       if (conEvaluacion) void evaluar();
       return movimiento;
     },
-    [conEvaluacion, evaluar],
+    [conEvaluacion, evaluar, revisar],
   );
 
   const lanzarRival = useCallback(() => {
@@ -151,19 +184,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     lanzarRival();
   }
 
-  async function comprobarError(fenAntes: string, fenDespues: string) {
-    try {
-      const [antes, despues] = await Promise.all([analizar(fenAntes, 300), analizar(fenDespues, 300)]);
-      const signo = color === 'white' ? 1 : -1;
-      const perdida = signo * (puntosParaBlancas(fenAntes, antes.puntos, antes.mate) - puntosParaBlancas(fenDespues, despues.puntos, despues.mate));
-      const sigueEnLaPartida = partida.current.history({ verbose: true }).some((movimiento) => movimiento.after === fenDespues);
-      if (perdida >= PERDIDA_GRAVE && sigueEnLaPartida) setAviso('Esa jugada deja algo colgando. Puedes deshacerla y pensarlo otra vez.');
-    } catch {
-      setAviso(null);
-    }
-  }
-
-  function jugar(jugada: Jugada, avisarErrores = false): boolean {
+  function jugar(jugada: Jugada): boolean {
     if (fin) return false;
     if (vista !== null) setVista(null);
     if (partida.current.turn() !== miLetra || pensando) {
@@ -171,12 +192,10 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
       setPremovimiento(jugada);
       return false;
     }
-    const fenAntes = partida.current.fen();
     const movimiento = mover(jugada, 'jugador');
     if (!movimiento) return false;
     setPista(null);
     setAviso(null);
-    if (avisarErrores) void comprobarError(fenAntes, movimiento.after);
     pedirRival();
     return true;
   }
@@ -204,6 +223,8 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     setFin(null);
     partida.current.undo();
     if (partida.current.turn() !== miLetra) partida.current.undo();
+    const quedan = partida.current.history().length;
+    setPerdidas((actuales) => Object.fromEntries(Object.entries(actuales).filter(([indice]) => Number(indice) < quedan)));
     mostrarPosicion();
   }
 
@@ -234,6 +255,7 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     partida.current = new Chess(fenInicial);
     setFin(null);
     setEvaluacion(null);
+    setPerdidas({});
     mostrarPosicion();
     pedirRival();
   }
@@ -268,6 +290,8 @@ export function usePartida({ fenInicial, color, rival, eloJugador, conEvaluacion
     buscandoPista,
     evaluacion,
     aviso,
+    calificaciones,
+    precision: precisionMedia(Object.values(perdidas)),
     puedeDeshacer: historial.some((movimiento) => movimiento.color === miLetra) && fin?.motivo !== 'abandono',
     jugar,
     deshacer,

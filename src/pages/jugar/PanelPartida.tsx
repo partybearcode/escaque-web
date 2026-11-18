@@ -3,8 +3,10 @@ import { ListaJugadas } from '@/components/juego/ListaJugadas';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { nombreDeApertura } from '@/data/aperturas';
 import { textoElo } from '@/data/rivales';
 import type { Partida } from '@/hooks/usePartida';
+import { POSICION_INICIAL } from '@/utils/turno';
 import { textoFin } from './textoFin';
 import type { Configuracion } from './PartidaMaquina';
 import styles from './Jugar.module.css';
@@ -25,6 +27,7 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
   const { rival, color, fenInicial } = configuracion;
   const { fin, historial, vista } = partida;
   const actual = vista ?? historial.length - 1;
+  const apertura = fenInicial === POSICION_INICIAL ? nombreDeApertura(historial.map((movimiento) => movimiento.san)) : null;
 
   let mensaje: { tipo: string; icono: IconName; titulo: string; texto: string; rol: 'status' | 'alert' };
   if (errorMotor) mensaje = { tipo: styles.error, icono: 'alert', titulo: 'El rival no ha podido jugar', texto: errorMotor, rol: 'alert' };
@@ -97,7 +100,19 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
 
       <div className={styles.jugadas}>
         <p className={styles.etiqueta}>Jugadas</p>
-        <ListaJugadas historial={historial} vista={vista} blancasEmpiezan={fenInicial.split(' ')[1] === 'w'} alVer={partida.verJugada} />
+        {apertura && (
+          <p key={apertura} className={styles.apertura}>
+            <Icon name="colecciones" size={16} />
+            <span>{apertura}</span>
+          </p>
+        )}
+        <ListaJugadas
+          historial={historial}
+          vista={vista}
+          blancasEmpiezan={fenInicial.split(' ')[1] === 'w'}
+          calificaciones={partida.calificaciones}
+          alVer={partida.verJugada}
+        />
         <div className={styles.navegacion}>
           <button type="button" onClick={() => partida.verJugada(-1)} disabled={actual < 0} aria-label="Ir al principio" className={styles.haciaAtras}>
             <Icon name="chevron" size={18} />

@@ -1,0 +1,36 @@
+.insignia {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(255 255 255 / 90%);
+  border-radius: 50%;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.mejor {
+  background: #2f8a4f;
+}
+
+.buena {
+  background: #5d8a74;
+}
+
+.imprecision {
+  background: #f2c037;
+  color: #13261f;
+}
+
+.error {
+  background: #e2772b;
+  color: #13261f;
+}
+
+.grave {
+  background: #cf3426;
+}

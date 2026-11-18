@@ -65,6 +65,27 @@
   font-family: var(--font-body);
 }
 
+.marca {
+  margin-left: 2px;
+  font-weight: 700;
+}
+
+.imprecision {
+  color: #a87a00;
+}
+
+.error {
+  color: #c25d12;
+}
+
+.grave {
+  color: var(--color-error);
+}
+
+.actual .marca {
+  color: inherit;
+}
+
 @keyframes entrarJugada {
   from {
     transform: scale(0.85);
