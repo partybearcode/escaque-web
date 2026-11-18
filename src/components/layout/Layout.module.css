@@ -19,7 +19,7 @@
 }
 
 .principal > * {
-  animation: entrarPagina 0.35s ease-out both;
+  animation: entrarPagina 0.35s ease-out backwards;
 }
 
 .conTablero > * {
