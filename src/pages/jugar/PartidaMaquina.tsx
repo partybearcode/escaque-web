@@ -36,6 +36,8 @@ interface PartidaMaquinaProps {
 }
 
 export function PartidaMaquina({ configuracion, alCambiar }: PartidaMaquinaProps) {
+  const { ajustes } = useAjustes();
+  const conSonido = ajustes.sonido;
   const [progreso, setProgreso] = useState<number | null>(null);
   const [listo, setListo] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,12 +47,16 @@ export function PartidaMaquina({ configuracion, alCambiar }: PartidaMaquinaProps
   useEffect(() => {
     let activo = true;
     prepararRival(rival, (parte) => activo && setProgreso(parte))
-      .then(() => activo && setListo(true))
+      .then(() => {
+        if (!activo) return;
+        setListo(true);
+        if (conSonido) reproducir('inicio');
+      })
       .catch(() => activo && setError('No hemos podido cargar el motor. Comprueba tu conexión e inténtalo de nuevo.'));
     return () => {
       activo = false;
     };
-  }, [rival, intento]);
+  }, [rival, intento, conSonido]);
 
   if (error) {
     return (
@@ -111,7 +117,8 @@ function Tablero({ configuracion, alCambiar }: PartidaMaquinaProps) {
         anunciar(`${autor === 'rival' ? `${rival.nombre} juega` : 'Juegas'} ${describirJugada(movimiento)}`);
       },
       alTerminar(fin) {
-        if (ajustes.sonido) reproducir('ganador' in fin && fin.ganador === color ? 'acierto' : 'fallo');
+        const gano = 'ganador' in fin && fin.ganador === color;
+        if (ajustes.sonido) reproducir(!('ganador' in fin) ? 'final' : gano ? 'acierto' : 'fallo');
         anunciar(textoFin(fin, color).titulo);
       },
       alError: setErrorMotor,
