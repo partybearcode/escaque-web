@@ -12,11 +12,14 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import styles from './Layout.module.css';
 
+const TIENEN_TABLERO = ['/puzzle', '/jugar'];
+
 export function Layout() {
   const enLinea = useOnlineStatus();
   const servidor = useEstadoServidor();
   const [reintentando, setReintentando] = useState(false);
   const { pathname } = useLocation();
+  const conTablero = TIENEN_TABLERO.some((ruta) => pathname.startsWith(ruta));
 
   async function reintentar() {
     setReintentando(true);
@@ -46,7 +49,7 @@ export function Layout() {
           </button>
         </div>
       )}
-      <main id="contenido" className={pathname.startsWith('/puzzle') ? `${styles.principal} ${styles.conTablero}` : styles.principal} tabIndex={-1}>
+      <main id="contenido" className={conTablero ? `${styles.principal} ${styles.conTablero}` : styles.principal} tabIndex={-1}>
         <ErrorBoundary key={pathname}>
           <Suspense fallback={<CargandoPagina />}>
             <Outlet />
