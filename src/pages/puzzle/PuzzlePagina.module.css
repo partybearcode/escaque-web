@@ -1,14 +1,24 @@
 .pagina {
+  --barra: var(--tap-size);
+  --extra: 0px;
+  --panel: clamp(300px, 28vw, 400px);
+  --ancho-libre: calc(min(100vw, var(--content-width)) - 2 * var(--space-5) - var(--panel) - var(--space-6));
+  --lado: clamp(240px, min(var(--alto-libre) - var(--barra) - var(--space-3) - var(--extra), var(--ancho-libre)), 860px);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: calc(var(--space-3) * -1);
+  gap: var(--space-3);
+  min-height: var(--alto-libre);
+}
+
+.conEscritura {
+  --extra: 172px;
 }
 
 .barra {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  height: var(--barra);
 }
 
 .volver {
@@ -42,8 +52,9 @@
 }
 
 .distribucion {
+  --alto-panel: calc(var(--alto-libre) - var(--barra) - var(--space-3));
   display: grid;
-  grid-template-columns: auto minmax(320px, 440px);
+  grid-template-columns: var(--lado) var(--panel);
   justify-content: center;
   gap: var(--space-6);
   align-items: start;
@@ -56,121 +67,83 @@
 }
 
 .tablero {
-  width: min(600px, calc(100dvh - 200px), calc(100vw - 440px));
-  min-width: 260px;
+  width: var(--lado);
 }
 
 .soloMovil {
   display: none;
 }
 
-.nota {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
-.nota svg {
-  flex: none;
-  margin-top: 2px;
-}
-
 @media (max-width: 1023px) {
   .distribucion {
     gap: var(--space-5);
   }
-}
 
-@media (min-width: 761px) and (max-height: 760px) {
   .pagina {
-    gap: var(--space-3);
-    margin-top: calc(var(--space-4) * -1);
-  }
-
-  .nota {
-    display: none;
-  }
-
-  .tablero {
-    width: min(600px, calc(100dvh - 160px), calc(100vw - 440px));
+    --ancho-libre: calc(100vw - 2 * var(--space-5) - var(--panel) - var(--space-5));
   }
 }
 
-@media (min-width: 761px) and (max-height: 520px) {
-  .barra {
-    display: none;
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) and (min-height: 860px) {
+  .pagina {
+    --margen: var(--space-5);
+    --turno: 28px;
+    --controles: calc(3 * var(--tap-size) + 2 * var(--space-2));
+    --lado: clamp(
+      220px,
+      min(100vw - 2 * var(--margen), var(--alto-libre) - var(--barra) - var(--space-3) - var(--turno) - 2 * var(--space-2) - var(--controles) - var(--extra)),
+      760px
+    );
   }
 
-  .tablero {
-    width: min(600px, calc(100dvh - 96px), calc(100vw - 440px));
-    min-width: 200px;
-  }
-}
-
-@media (min-width: 761px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 860px) {
   .distribucion {
-    grid-template-columns: min(100%, 560px, calc(100dvh - 420px));
-    justify-content: center;
-    gap: var(--space-4);
+    --alto-panel: none;
+    grid-template-columns: max(var(--lado), min(100%, 340px));
+    gap: var(--space-2);
   }
 
-  .tablero {
-    width: 100%;
+  .columnaTablero {
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .soloMovil {
     display: flex;
-  }
-
-  .nota {
-    display: none;
+    width: var(--lado);
+    height: var(--turno);
   }
 }
 
 @media (max-width: 760px) {
   .pagina {
-    gap: var(--space-2);
-    margin-top: calc(var(--space-2) * -1);
+    --barra: 0px;
+    --margen: var(--space-4);
+    gap: 0;
   }
 
-  .distribucion {
-    grid-template-columns: minmax(0, 560px);
-    justify-content: center;
-    gap: var(--space-3);
-  }
-
-  .columnaTablero {
-    gap: var(--space-2);
-  }
-
-  .barra,
-  .nota {
+  .barra {
     display: none;
   }
+}
 
-  .soloMovil {
-    display: flex;
-  }
-
-  .tablero {
-    width: min(100%, calc(100dvh - 380px));
-    min-width: 240px;
-    margin: 0 auto;
+@media (max-width: 760px) and (max-height: 600px) {
+  .pagina {
+    --controles: calc(2 * var(--tap-size) + var(--space-2));
   }
 }
 
 @media (max-width: 760px) and (orientation: landscape) and (max-height: 520px) {
+  .pagina {
+    --lado: clamp(180px, var(--alto-libre), 100vw - 280px);
+  }
+
   .distribucion {
-    grid-template-columns: auto minmax(220px, 1fr);
+    grid-template-columns: var(--lado) minmax(220px, 1fr);
     justify-content: stretch;
   }
 
-  .tablero {
-    width: calc(100dvh - 176px);
-    min-width: 180px;
+  .soloMovil {
+    display: none;
   }
 }
 
