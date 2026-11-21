@@ -11,7 +11,16 @@ import { textoFin } from './textoFin';
 import type { Configuracion } from './PartidaMaquina';
 import styles from './Jugar.module.css';
 
-const AYUDA_TURNO = 'Arrastra la pieza o tócala y después toca la casilla. Puedes dejar preparada tu siguiente jugada.';
+const AYUDA_TURNO = 'Arrastra la pieza o tócala y toca la casilla.';
+
+interface Mensaje {
+  tipo: string;
+  icono: IconName;
+  titulo: string;
+  texto: string;
+  rol: 'status' | 'alert';
+  importante: boolean;
+}
 
 interface PanelPartidaProps {
   partida: Partida;
@@ -29,8 +38,8 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
   const actual = vista ?? historial.length - 1;
   const apertura = fenInicial === POSICION_INICIAL ? nombreDeApertura(historial.map((movimiento) => movimiento.san)) : null;
 
-  let mensaje: { tipo: string; icono: IconName; titulo: string; texto: string; rol: 'status' | 'alert' };
-  if (errorMotor) mensaje = { tipo: styles.error, icono: 'alert', titulo: 'El rival no ha podido jugar', texto: errorMotor, rol: 'alert' };
+  let mensaje: Mensaje;
+  if (errorMotor) mensaje = { tipo: styles.error, icono: 'alert', titulo: 'El rival no ha podido jugar', texto: errorMotor, rol: 'alert', importante: true };
   else if (fin) {
     const resultado = textoFin(fin, color);
     mensaje = {
@@ -39,37 +48,33 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
       titulo: resultado.titulo,
       texto: resultado.texto,
       rol: 'status',
+      importante: false,
     };
-  } else if (partida.aviso) mensaje = { tipo: styles.aviso, icono: 'alert', titulo: 'Cuidado', texto: partida.aviso, rol: 'alert' };
+  } else if (partida.aviso) mensaje = { tipo: styles.aviso, icono: 'alert', titulo: 'Cuidado', texto: partida.aviso, rol: 'alert', importante: true };
   else if (vista !== null)
     mensaje = {
       tipo: styles.info,
       icono: 'eye',
       titulo: 'Repasando la partida',
-      texto: 'Pulsa la última jugada o la flecha derecha para volver.',
+      texto: 'Pulsa la flecha derecha para volver.',
       rol: 'status',
+      importante: false,
     };
   else if (partida.pensando)
     mensaje = {
       tipo: styles.info,
       icono: 'clock',
       titulo: `Piensa ${rival.nombre}`,
-      texto: partida.premovimiento ? 'Tu jugada anticipada se hará en cuanto mueva.' : 'Puedes dejar preparada tu jugada: se hará en cuanto mueva.',
+      texto: partida.premovimiento ? 'Tu jugada preparada se hará en cuanto mueva.' : 'Puedes dejar preparada tu jugada.',
       rol: 'status',
+      importante: false,
     };
   else if (partida.pista)
-    mensaje = { tipo: styles.info, icono: 'bulb', titulo: 'Pista', texto: 'La flecha marca la jugada que recomienda Stockfish.', rol: 'status' };
-  else
-    mensaje = {
-      tipo: styles.info,
-      icono: 'info',
-      titulo: 'Tu turno',
-      texto: AYUDA_TURNO,
-      rol: 'status',
-    };
+    mensaje = { tipo: styles.info, icono: 'bulb', titulo: 'Pista', texto: 'La flecha marca la mejor jugada.', rol: 'status', importante: true };
+  else mensaje = { tipo: styles.info, icono: 'info', titulo: 'Tu turno', texto: AYUDA_TURNO, rol: 'status', importante: false };
 
   return (
-    <section className={styles.panel} aria-labelledby="titulo-partida">
+    <section className={mensaje.importante ? `${styles.panel} ${styles.conAviso}` : styles.panel} aria-labelledby="titulo-partida">
       <h1 id="titulo-partida" className={styles.tituloPartida}>
         {configuracion.desdePuzzle ? 'Puzzle contra' : 'Partida contra'} {rival.nombre}
       </h1>
@@ -77,7 +82,7 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
         {rival.motor === 'maia' ? 'Bot Maia 3' : 'Stockfish 19'}, ELO {textoElo(rival)}. Juegas con {color === 'white' ? 'blancas' : 'negras'}.
       </p>
 
-      <div key={mensaje.titulo} className={`${styles.mensaje} ${mensaje.tipo}`} role={mensaje.rol}>
+      <div key={mensaje.titulo} className={`${styles.mensaje} ${mensaje.tipo} ${mensaje.importante ? '' : styles.rutina}`} role={mensaje.rol}>
         <Icon name={mensaje.icono} size={20} />
         <div>
           <p className={styles.mensajeTitulo}>{mensaje.titulo}</p>
@@ -168,7 +173,7 @@ export function PanelPartida({ partida, configuracion, errorMotor, alCerrarError
         </div>
       )}
       {configuracion.desdePuzzle && (
-        <ButtonLink to="/explorar" variant="fantasma" icon="colecciones" bloque>
+        <ButtonLink to="/explorar" variant="fantasma" icon="colecciones" bloque className={styles.volverPuzzles}>
           Volver a los puzzles
         </ButtonLink>
       )}

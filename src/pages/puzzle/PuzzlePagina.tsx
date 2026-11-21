@@ -115,7 +115,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
   });
 
   return (
-    <div className={styles.pagina}>
+    <div className={ajustes.lectorTablero ? `${styles.pagina} ${styles.conEscritura}` : styles.pagina}>
       <div className={styles.barra}>
         <Link to={`/coleccion/${coleccion.id}`} className={styles.volver} aria-label={`Volver a ${coleccion.nombre}`}>
           <Icon name="back" size={22} />
@@ -137,13 +137,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
           <div className={styles.tablero}>
             <TableroPuzzle juego={juego} turno={turno} alDescribir={anunciar} />
           </div>
-          {ajustes.lectorTablero ? (
-            <JugadaEscrita juego={juego} alDescribir={anunciar} />
-          ) : (
-            <p className={styles.nota}>
-              <Icon name="info" size={16} /> Arrastra la pieza o tócala y después toca la casilla. Los puntos marcan a dónde puede ir.
-            </p>
-          )}
+          {ajustes.lectorTablero && <JugadaEscrita juego={juego} alDescribir={anunciar} />}
         </div>
 
         <PanelPuzzle coleccion={coleccion} puzzle={puzzle} juego={juego} envio={envio} turno={turno} siguiente={siguiente} />
