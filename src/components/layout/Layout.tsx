@@ -56,7 +56,7 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Footer />
+      {!conTablero && <Footer />}
       <BarraInferior />
     </div>
   );
