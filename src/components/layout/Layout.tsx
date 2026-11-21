@@ -13,6 +13,7 @@ import { Header } from './Header';
 import styles from './Layout.module.css';
 
 const TIENEN_TABLERO = ['/puzzle', '/jugar'];
+const SIN_PIE = [...TIENEN_TABLERO, '/login', '/registro'];
 
 export function Layout() {
   const enLinea = useOnlineStatus();
@@ -20,6 +21,7 @@ export function Layout() {
   const [reintentando, setReintentando] = useState(false);
   const { pathname } = useLocation();
   const conTablero = TIENEN_TABLERO.some((ruta) => pathname.startsWith(ruta));
+  const conPie = !SIN_PIE.some((ruta) => pathname.startsWith(ruta));
 
   async function reintentar() {
     setReintentando(true);
@@ -56,7 +58,7 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      {!conTablero && <Footer />}
+      {conPie && <Footer />}
       <BarraInferior />
     </div>
   );
