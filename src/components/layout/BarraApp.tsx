@@ -12,6 +12,7 @@ interface Pantalla {
 const PANTALLAS: Record<string, Pantalla> = {
   '/inicio': { titulo: 'Escaque', accion: 'ajustes' },
   '/explorar': { titulo: 'Explorar', accion: 'ajustes' },
+  '/jugar': { titulo: 'Jugar', volver: '/inicio', accion: 'ayuda' },
   '/perfil': { titulo: 'Perfil', accion: 'ajustes' },
   '/mis-colecciones': { titulo: 'Mis colecciones', accion: 'buscar' },
   '/mis-colecciones/nueva': { titulo: 'Nueva colección', volver: '/mis-colecciones', accion: 'ayuda' },

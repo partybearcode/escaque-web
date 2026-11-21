@@ -53,7 +53,7 @@ export function Jugar() {
   }
 
   return (
-    <>
+    <div className={styles.seleccion}>
       <PageHeader
         titulo={fenPuzzle ? 'Juega el puzzle contra la máquina' : 'Jugar contra la máquina'}
         subtitulo={fenPuzzle ? 'Sigue desde la posición del puzzle y comprueba si sabes ganarla.' : 'Elige un rival por su ELO y juega una partida sin prisas.'}
@@ -112,11 +112,11 @@ export function Jugar() {
             activado={verVentaja}
             onCambiar={setVerVentaja}
           />
-          <Button icon="play" bloque onClick={empezar}>
+          <Button icon="play" bloque onClick={empezar} className={styles.empezar}>
             Jugar contra {rival.nombre}
           </Button>
         </section>
       </div>
-    </>
+    </div>
   );
 }
