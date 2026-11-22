@@ -46,6 +46,13 @@
   font-size: 0.85rem;
 }
 
+.huecoBarra {
+  align-self: stretch;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-high);
+}
+
 @media (max-width: 520px) {
   .tarjeta {
     padding: var(--space-4);
