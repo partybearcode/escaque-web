@@ -2,6 +2,7 @@ const CACHE_APP = `escaque-app-${VERSION}`;
 const CACHE_DATOS = 'escaque-datos';
 const CACHE_MOTORES = 'escaque-motores';
 const CACHES_PROPIAS = [CACHE_APP, CACHE_DATOS, CACHE_MOTORES];
+const SIN_VARY = { ignoreVary: true };
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(caches.open(CACHE_APP).then((cache) => cache.addAll(PRECARGA)));
@@ -26,13 +27,13 @@ function guardarEn(nombreCache, peticion, respuesta) {
 }
 
 function primeroLaCache(peticion, nombreCache) {
-  return caches.match(peticion).then((guardada) => guardada ?? fetch(peticion).then((respuesta) => guardarEn(nombreCache, peticion, respuesta)));
+  return caches.match(peticion, SIN_VARY).then((guardada) => guardada ?? fetch(peticion).then((respuesta) => guardarEn(nombreCache, peticion, respuesta)));
 }
 
 function primeroLaRed(peticion) {
   return fetch(peticion)
     .then((respuesta) => guardarEn(CACHE_DATOS, peticion, respuesta))
-    .catch(() => caches.match(peticion).then((guardada) => guardada ?? Response.error()));
+    .catch(() => caches.match(peticion, SIN_VARY).then((guardada) => guardada ?? Response.error()));
 }
 
 function abrirPagina(peticion) {
