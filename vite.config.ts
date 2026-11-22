@@ -111,7 +111,7 @@ function cargaInicialRapida(): Plugin {
   };
 }
 
-const NO_PRECARGAR = /^(motores\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
+const NO_PRECARGAR = /^(motores\/|capturas\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
 const CARPETA_PUBLICA = fileURLToPath(new URL('./public', import.meta.url));
 
 function serviceWorker(): Plugin {
@@ -122,7 +122,9 @@ function serviceWorker(): Plugin {
       const archivos = Object.keys(bundle).filter((archivo) => !NO_PRECARGAR.test(archivo) && archivo !== 'sw.js');
       const publicos = readdirSync(CARPETA_PUBLICA, { recursive: true, withFileTypes: true })
         .filter((entrada) => entrada.isFile())
-        .map((entrada) => `/${relative(CARPETA_PUBLICA, join(entrada.parentPath, entrada.name)).split(sep).join('/')}`);
+        .map((entrada) => relative(CARPETA_PUBLICA, join(entrada.parentPath, entrada.name)).split(sep).join('/'))
+        .filter((archivo) => !NO_PRECARGAR.test(archivo))
+        .map((archivo) => `/${archivo}`);
       const precarga = ['/', '/index.html', ...publicos, ...archivos.filter((archivo) => archivo !== 'index.html').map((archivo) => `/${archivo}`)];
       const version = createHash('sha256').update(precarga.join()).digest('hex').slice(0, 10);
       const plantilla = readFileSync(fileURLToPath(new URL('./pwa/sw.js', import.meta.url)), 'utf8');
