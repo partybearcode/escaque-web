@@ -3,6 +3,7 @@ const CACHE_DATOS = 'escaque-datos';
 const CACHE_MOTORES = 'escaque-motores';
 const CACHES_PROPIAS = [CACHE_APP, CACHE_DATOS, CACHE_MOTORES];
 const SIN_VARY = { ignoreVary: true };
+const ESPERA_RED_MS = 3000;
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(caches.open(CACHE_APP).then((cache) => cache.addAll(PRECARGA)));
@@ -30,16 +31,26 @@ function primeroLaCache(peticion, nombreCache) {
   return caches.match(peticion, SIN_VARY).then((guardada) => guardada ?? fetch(peticion).then((respuesta) => guardarEn(nombreCache, peticion, respuesta)));
 }
 
+function esperar(ms) {
+  return new Promise((resolver) => setTimeout(resolver, ms));
+}
+
+function redOCopia(red, copia) {
+  const sinRespuesta = esperar(ESPERA_RED_MS)
+    .then(copia)
+    .then((guardada) => guardada ?? red);
+  return Promise.race([red, sinRespuesta]).catch(() => copia().then((guardada) => guardada ?? Response.error()));
+}
+
 function primeroLaRed(peticion) {
-  return fetch(peticion)
-    .then((respuesta) => guardarEn(CACHE_DATOS, peticion, respuesta))
-    .catch(() => caches.match(peticion, SIN_VARY).then((guardada) => guardada ?? Response.error()));
+  const red = fetch(peticion).then((respuesta) => guardarEn(CACHE_DATOS, peticion, respuesta));
+  return redOCopia(red, () => caches.match(peticion, SIN_VARY));
 }
 
 function abrirPagina(peticion) {
-  return fetch(peticion)
-    .then((respuesta) => (respuesta.ok ? respuesta : caches.match('/index.html').then((guardada) => guardada ?? respuesta)))
-    .catch(() => caches.match('/index.html').then((guardada) => guardada ?? caches.match('/sin-conexion.html')));
+  const appGuardada = () => caches.match('/index.html').then((guardada) => guardada ?? caches.match('/sin-conexion.html'));
+  const red = fetch(peticion).then((respuesta) => (respuesta.ok ? respuesta : appGuardada().then((guardada) => guardada ?? respuesta)));
+  return redOCopia(red, appGuardada);
 }
 
 self.addEventListener('fetch', (evento) => {
