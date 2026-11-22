@@ -1,39 +1,20 @@
 .tablero {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 6px;
   box-shadow: 0 4px 10px rgb(0 0 0 / 18%);
   pointer-events: none;
-}
-
-.clara,
-.oscura {
-  display: block;
-  aspect-ratio: 1;
-  min-width: 0;
-}
-
-.clara {
-  background: var(--claras);
-}
-
-.oscura {
-  background: var(--oscuras);
+  background: conic-gradient(var(--oscuras) 0 25%, var(--claras) 0 50%, var(--oscuras) 0 75%, var(--claras) 0) 0 0 / 25% 25%;
 }
 
 .pieza {
-  display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: calc(var(--fila) * 12.5%);
+  left: calc(var(--columna) * 12.5%);
+  width: 12.5%;
+  height: 12.5%;
   background-size: 100%;
-}
-
-.tablero img {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .wK {

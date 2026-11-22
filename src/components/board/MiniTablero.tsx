@@ -35,16 +35,15 @@ export function MiniTablero({ fen, ancho, tema, piezas }: MiniTableroProps) {
 
   return (
     <div className={styles.tablero} style={estilo} aria-hidden="true">
-      {ordenadas.map((pieza, indice) => (
-        <span key={indice} className={(Math.floor(indice / 8) + indice) % 2 === 0 ? styles.clara : styles.oscura}>
-          {pieza &&
-            (carpeta === 'clasicas' ? (
-              <span className={`${styles.pieza} ${styles[pieza]}`} />
-            ) : (
-              <img src={`/piezas/${carpeta}/${pieza}.svg`} alt="" draggable={false} />
-            ))}
-        </span>
-      ))}
+      {ordenadas.map((pieza, indice) => {
+        if (!pieza) return null;
+        const posicion = { '--fila': Math.floor(indice / 8), '--columna': indice % 8 } as CSSProperties;
+        return carpeta === 'clasicas' ? (
+          <span key={indice} className={`${styles.pieza} ${styles[pieza]}`} style={posicion} />
+        ) : (
+          <img key={indice} className={styles.pieza} src={`/piezas/${carpeta}/${pieza}.svg`} alt="" draggable={false} style={posicion} />
+        );
+      })}
     </div>
   );
 }

@@ -35,10 +35,12 @@ export function PuzzleDelDia() {
         ) : (
           <>
             <p className={styles.descripcion}>Encuentra la jugada que decide la partida. Cada día hay una posición nueva.</p>
-            {datos && (
+            {datos ? (
               <ButtonLink to={`/puzzle/${datos.coleccion.id}/${datos.numero}`} icon="star">
                 Resolver
               </ButtonLink>
+            ) : (
+              <Button cargando>Resolver</Button>
             )}
           </>
         )}

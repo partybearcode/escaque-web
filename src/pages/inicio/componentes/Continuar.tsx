@@ -31,7 +31,14 @@ export function Continuar() {
               </Button>
             </>
           ) : (
-            <p className={styles.coleccion}>Buscando una colección para ti</p>
+            <>
+              <p className={styles.coleccion}>Buscando una colección para ti</p>
+              <span className={styles.huecoBarra} aria-hidden="true" />
+              <p className={styles.resueltos}>Preparando tu progreso</p>
+              <Button variant="secundario" pequeno cargando>
+                Empezar
+              </Button>
+            </>
           )}
         </div>
       </section>
