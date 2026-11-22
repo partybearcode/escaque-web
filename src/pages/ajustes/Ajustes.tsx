@@ -15,6 +15,7 @@ import { useEliminarCuenta } from '@/pages/perfil/useEliminarCuenta';
 import { descargarJson, reunirMisDatos } from '@/services/misDatos';
 import { borrarProgreso, totalResueltos } from '@/utils/progreso';
 import { decir, reproducir, vibrar } from '@/utils/sonidos';
+import { ConexionChessnut } from './ConexionChessnut';
 import { FilaAccion } from './FilaAccion';
 import { FormularioContrasena } from './FormularioContrasena';
 import { SelectorPiezas } from './SelectorPiezas';
@@ -206,6 +207,8 @@ export function Ajustes() {
             </Button>
           </div>
         </section>
+
+        <ConexionChessnut />
       </div>
 
       <ConfirmDialog

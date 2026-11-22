@@ -18,7 +18,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useTemas } from '@/hooks/useTemas';
 import { borrarColeccion, leerColeccion, leerPuzzles, quitarPuzzle } from '@/services/coleccionService';
 import type { Coleccion, Puzzle } from '@/types';
-import { textoTurno, turnoDe } from '@/utils/ajedrez';
+import { textoTurno, turnoDe } from '@/utils/turno';
 import { progresoColeccion, resueltosEn } from '@/utils/progreso';
 import styles from './ColeccionDetalle.module.css';
 
@@ -167,6 +167,7 @@ function Detalle({ coleccion: inicial, puzzles: iniciales }: { coleccion: Colecc
             {puzzles.length > 0 && (
               <ButtonLink to={`/puzzle/${coleccion.id}/${siguiente}`} icon="play" className={styles.empezar}>
                 {hechos > 0 && hechos < puzzles.length ? `Continuar en el puzzle ${siguiente}` : 'Empezar'}
+                <span className="visually-hidden"> la colección {coleccion.nombre}</span>
               </ButtonLink>
             )}
             {editable && (

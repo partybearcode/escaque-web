@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useDatos } from '@/hooks/useDatos';
 import { puzzleDelDia } from '@/services/coleccionService';
-import { textoTurno, turnoDe } from '@/utils/ajedrez';
+import { textoTurno, turnoDe } from '@/utils/turno';
 import styles from './PuzzleDelDia.module.css';
 
 export function PuzzleDelDia() {
@@ -35,10 +35,12 @@ export function PuzzleDelDia() {
         ) : (
           <>
             <p className={styles.descripcion}>Encuentra la jugada que decide la partida. Cada día hay una posición nueva.</p>
-            {datos && (
+            {datos ? (
               <ButtonLink to={`/puzzle/${datos.coleccion.id}/${datos.numero}`} icon="star">
                 Resolver
               </ButtonLink>
+            ) : (
+              <Button cargando>Resolver</Button>
             )}
           </>
         )}

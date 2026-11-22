@@ -10,10 +10,11 @@ import { useAtajos } from '@/hooks/useAtajos';
 import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { usePuzzle } from '@/hooks/usePuzzle';
+import { useTableroFisico } from '@/hooks/useTableroFisico';
 import { leerColeccion, leerPuzzles } from '@/services/coleccionService';
 import type { Coleccion, Puzzle } from '@/types';
 import { describirJugada, turnoDe } from '@/utils/ajedrez';
-import { decir, reproducir, vibrar } from '@/utils/sonidos';
+import { decir, reproducir, sonidoDeJugada, vibrar } from '@/utils/sonidos';
 import { guardarUltimo, marcarResuelto } from '@/utils/progreso';
 import { InfoTurno } from './componentes/InfoTurno';
 import { JugadaEscrita } from './componentes/JugadaEscrita';
@@ -81,7 +82,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
 
   const juego = usePuzzle(puzzle, {
     alMover(movimiento, autor) {
-      if (ajustes.sonido) reproducir(movimiento.captured ? 'capturar' : 'mover');
+      if (ajustes.sonido) reproducir(sonidoDeJugada(movimiento));
       anunciar(`${autor === 'rival' ? 'Tu rival juega' : 'Juegas'} ${describirJugada(movimiento)}`);
     },
     alFallar() {
@@ -98,6 +99,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
     },
   });
   const envio = useIntento(puzzle, juego, coleccion.local);
+  useTableroFisico({ fen: juego.fen, activo: juego.estado === 'jugando' && !juego.esperandoRival, ultimaDelRival: juego.ultima, alJugar: juego.jugar });
   const turno = turnoDe(puzzle.fen);
 
   useEffect(() => guardarUltimo(coleccion.id, numero), [coleccion.id, numero]);
@@ -113,7 +115,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
   });
 
   return (
-    <div className={styles.pagina}>
+    <div className={ajustes.lectorTablero ? `${styles.pagina} ${styles.conEscritura}` : styles.pagina}>
       <div className={styles.barra}>
         <Link to={`/coleccion/${coleccion.id}`} className={styles.volver} aria-label={`Volver a ${coleccion.nombre}`}>
           <Icon name="back" size={22} />
@@ -135,13 +137,7 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
           <div className={styles.tablero}>
             <TableroPuzzle juego={juego} turno={turno} alDescribir={anunciar} />
           </div>
-          {ajustes.lectorTablero ? (
-            <JugadaEscrita juego={juego} alDescribir={anunciar} />
-          ) : (
-            <p className={styles.nota}>
-              <Icon name="info" size={16} /> Arrastra la pieza o tócala y después toca la casilla. Los puntos marcan a dónde puede ir.
-            </p>
-          )}
+          {ajustes.lectorTablero && <JugadaEscrita juego={juego} alDescribir={anunciar} />}
         </div>
 
         <PanelPuzzle coleccion={coleccion} puzzle={puzzle} juego={juego} envio={envio} turno={turno} siguiente={siguiente} />

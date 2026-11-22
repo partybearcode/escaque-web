@@ -11,6 +11,9 @@
 }
 
 .tablero {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   flex: none;
   width: 112px;
 }
@@ -41,6 +44,13 @@
 
 .resueltos {
   font-size: 0.85rem;
+}
+
+.huecoBarra {
+  align-self: stretch;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-high);
 }
 
 @media (max-width: 520px) {

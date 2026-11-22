@@ -1,6 +1,8 @@
 import { sesionGuardada } from './sesionGuardada';
 
-const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8080/api`;
+const URL_API =
+  import.meta.env.VITE_API_URL ||
+  (window.location.protocol === 'https:' ? `${window.location.origin}/api` : `${window.location.protocol}//${window.location.hostname}:8080/api`);
 const ESPERA_MAXIMA_MS = 10000;
 
 const MENSAJES_POR_ESTADO: Record<number, string> = {
@@ -72,9 +74,8 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
   if (token) cabeceras.Authorization = `Bearer ${token}`;
 
-  if (!navigator.onLine) {
-    throw new ErrorApi('Te has quedado sin conexión. Cuando vuelva, inténtalo de nuevo.', 0);
-  }
+  const sinConexion = new ErrorApi('Te has quedado sin conexión. Cuando vuelva, inténtalo de nuevo.', 0);
+  if (!navigator.onLine && metodo !== 'GET') throw sinConexion;
 
   let respuesta: Response;
   try {
@@ -85,6 +86,7 @@ export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo }: Opci
       signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
     });
   } catch {
+    if (!navigator.onLine) throw sinConexion;
     cambiarEstadoServidor('caido');
     throw new ErrorApi('No podemos conectar con el servidor de Escaque. Comprueba tu conexión o inténtalo en un momento.', 0);
   }

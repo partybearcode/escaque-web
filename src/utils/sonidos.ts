@@ -1,4 +1,6 @@
-export type Sonido = 'mover' | 'capturar' | 'fallo' | 'acierto' | 'pista';
+import type { Move } from 'chess.js';
+
+export type Sonido = 'mover' | 'capturar' | 'enrocar' | 'jaque' | 'fallo' | 'acierto' | 'pista' | 'inicio' | 'final';
 
 interface Nota {
   frecuencia: number;
@@ -8,12 +10,27 @@ interface Nota {
   forma: OscillatorType;
 }
 
-const NOTAS: Record<Sonido, Nota[]> = {
-  mover: [{ frecuencia: 520, inicio: 0, duracion: 0.09, volumen: 0.4, forma: 'triangle' }],
+interface Golpe {
+  inicio: number;
+  volumen: number;
+  tono: number;
+}
+
+const GOLPES: Partial<Record<Sonido, Golpe[]>> = {
+  mover: [{ inicio: 0, volumen: 0.9, tono: 1 }],
   capturar: [
-    { frecuencia: 420, inicio: 0, duracion: 0.06, volumen: 0.42, forma: 'triangle' },
-    { frecuencia: 300, inicio: 0.06, duracion: 0.09, volumen: 0.42, forma: 'triangle' },
+    { inicio: 0, volumen: 0.6, tono: 1.3 },
+    { inicio: 0.045, volumen: 1, tono: 0.8 },
   ],
+  enrocar: [
+    { inicio: 0, volumen: 0.8, tono: 1 },
+    { inicio: 0.12, volumen: 0.8, tono: 0.9 },
+  ],
+  jaque: [{ inicio: 0, volumen: 0.9, tono: 1 }],
+};
+
+const NOTAS: Partial<Record<Sonido, Nota[]>> = {
+  jaque: [{ frecuencia: 988, inicio: 0.03, duracion: 0.16, volumen: 0.16, forma: 'sine' }],
   fallo: [
     { frecuencia: 220, inicio: 0, duracion: 0.12, volumen: 0.28, forma: 'sawtooth' },
     { frecuencia: 165, inicio: 0.12, duracion: 0.2, volumen: 0.28, forma: 'sawtooth' },
@@ -24,9 +41,19 @@ const NOTAS: Record<Sonido, Nota[]> = {
     { frecuencia: 784, inicio: 0.2, duracion: 0.25, volumen: 0.32, forma: 'sine' },
   ],
   pista: [{ frecuencia: 880, inicio: 0, duracion: 0.15, volumen: 0.3, forma: 'sine' }],
+  inicio: [
+    { frecuencia: 523, inicio: 0, duracion: 0.12, volumen: 0.24, forma: 'sine' },
+    { frecuencia: 784, inicio: 0.12, duracion: 0.22, volumen: 0.24, forma: 'sine' },
+  ],
+  final: [
+    { frecuencia: 784, inicio: 0, duracion: 0.14, volumen: 0.24, forma: 'sine' },
+    { frecuencia: 659, inicio: 0.14, duracion: 0.14, volumen: 0.24, forma: 'sine' },
+    { frecuencia: 523, inicio: 0.28, duracion: 0.3, volumen: 0.24, forma: 'sine' },
+  ],
 };
 
 let contexto: AudioContext | null = null;
+let ruido: AudioBuffer | null = null;
 let vozEspanol: SpeechSynthesisVoice | null = null;
 let fraseActual: SpeechSynthesisUtterance | null = null;
 
@@ -43,9 +70,43 @@ function elegirVoz() {
   vozEspanol = voces.find((voz) => voz.lang === 'es-ES') ?? voces.find((voz) => voz.lang.startsWith('es')) ?? null;
 }
 
+function ruidoCorto(ctx: AudioContext): AudioBuffer {
+  if (ruido?.sampleRate === ctx.sampleRate) return ruido;
+  const largo = Math.floor(ctx.sampleRate * 0.06);
+  ruido = ctx.createBuffer(1, largo, ctx.sampleRate);
+  const datos = ruido.getChannelData(0);
+  for (let i = 0; i < largo; i++) datos[i] = (Math.random() * 2 - 1) * (1 - i / largo) ** 4;
+  return ruido;
+}
+
+function golpear(ctx: AudioContext, momento: number, { volumen, tono }: Golpe) {
+  const chasquido = ctx.createBufferSource();
+  const filtro = ctx.createBiquadFilter();
+  const gananciaChasquido = ctx.createGain();
+  chasquido.buffer = ruidoCorto(ctx);
+  filtro.type = 'bandpass';
+  filtro.frequency.value = 1500 * tono;
+  filtro.Q.value = 1.3;
+  gananciaChasquido.gain.value = 1.6 * volumen;
+  chasquido.connect(filtro).connect(gananciaChasquido).connect(ctx.destination);
+  chasquido.start(momento);
+
+  const cuerpo = ctx.createOscillator();
+  const gananciaCuerpo = ctx.createGain();
+  cuerpo.type = 'sine';
+  cuerpo.frequency.setValueAtTime(240 * tono, momento);
+  cuerpo.frequency.exponentialRampToValueAtTime(110 * tono, momento + 0.06);
+  gananciaCuerpo.gain.setValueAtTime(0.4 * volumen, momento);
+  gananciaCuerpo.gain.exponentialRampToValueAtTime(0.001, momento + 0.08);
+  cuerpo.connect(gananciaCuerpo).connect(ctx.destination);
+  cuerpo.start(momento);
+  cuerpo.stop(momento + 0.09);
+}
+
 function tocar(ctx: AudioContext, sonido: Sonido) {
   const ahora = ctx.currentTime + 0.02;
-  for (const nota of NOTAS[sonido]) {
+  for (const golpe of GOLPES[sonido] ?? []) golpear(ctx, ahora + golpe.inicio, golpe);
+  for (const nota of NOTAS[sonido] ?? []) {
     const oscilador = ctx.createOscillator();
     const ganancia = ctx.createGain();
     oscilador.type = nota.forma;
@@ -84,6 +145,13 @@ export function reproducir(sonido: Sonido) {
     .resume()
     .then(() => tocar(ctx, sonido))
     .catch(() => undefined);
+}
+
+export function sonidoDeJugada(movimiento: Move): Sonido {
+  if (movimiento.san.includes('+') || movimiento.san.includes('#')) return 'jaque';
+  if (movimiento.captured) return 'capturar';
+  if (movimiento.san.startsWith('O-O')) return 'enrocar';
+  return 'mover';
 }
 
 export function vibrar(patron: number | number[]) {

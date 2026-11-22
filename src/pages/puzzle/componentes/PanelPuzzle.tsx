@@ -71,9 +71,10 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
     },
   };
   const mensaje = mensajes[estado];
+  const conMensaje = estado === 'fallo' || (estado === 'jugando' && (juego.esperandoRival || juego.nivelPista > 0));
 
   return (
-    <section className={styles.panel} aria-labelledby="titulo-puzzle">
+    <section className={conMensaje ? `${styles.panel} ${styles.conMensaje}` : styles.panel} aria-labelledby="titulo-puzzle">
       <InfoTurno turno={turno} className={styles.soloAncho} />
       <h1 id="titulo-puzzle" className={styles.titulo}>
         {titulo}
@@ -134,12 +135,12 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
           {siguiente ? (
             <>
               {estado === 'resuelto' && <PasoAutomatico destino={siguiente} />}
-              <ButtonLink to={siguiente} icon="play" bloque>
+              <ButtonLink to={siguiente} icon="play" bloque className={styles.siguiente}>
                 Siguiente puzzle
               </ButtonLink>
             </>
           ) : (
-            <ButtonLink to="/explorar" bloque>
+            <ButtonLink to="/explorar" bloque className={styles.siguiente}>
               Elegir otra colección
             </ButtonLink>
           )}
@@ -147,6 +148,9 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
             <Button variant="secundario" icon="refresh" onClick={juego.empezar}>
               Repetir
             </Button>
+            <ButtonLink to={`/jugar?fen=${encodeURIComponent(juego.fen)}`} variant="secundario" icon="play" className={styles.soloAncho}>
+              Contra la máquina
+            </ButtonLink>
             <ButtonLink to={`/coleccion/${coleccion.id}`} variant="fantasma" className={styles.soloAncho}>
               Volver a la colección
             </ButtonLink>
@@ -165,11 +169,16 @@ export function PanelPuzzle({ coleccion, puzzle, juego, envio, turno, siguiente 
               Ver solución
             </Button>
           </div>
-          {siguiente && (
-            <ButtonLink to={siguiente} variant="fantasma" icon="skip" bloque>
-              Saltar puzzle
+          <div className={styles.acciones}>
+            <ButtonLink to={`/jugar?fen=${encodeURIComponent(puzzle.fen)}`} variant="fantasma" icon="play">
+              Contra la máquina
             </ButtonLink>
-          )}
+            {siguiente && (
+              <ButtonLink to={siguiente} variant="fantasma" icon="skip">
+                Saltar puzzle
+              </ButtonLink>
+            )}
+          </div>
         </>
       )}
 

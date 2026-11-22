@@ -1,5 +1,7 @@
 .tablero {
   position: relative;
+  aspect-ratio: 1;
+  touch-action: none;
   border-radius: 10px;
 }
 

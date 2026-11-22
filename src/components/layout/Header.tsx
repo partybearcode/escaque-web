@@ -19,6 +19,7 @@ export function Header() {
   const enlaces: { to: string; texto: string; corto?: string }[] = [
     { to: '/inicio', texto: 'Inicio' },
     { to: '/explorar', texto: 'Explorar' },
+    { to: '/jugar', texto: 'Jugar' },
     { to: '/mis-colecciones', texto: 'Mis colecciones', corto: 'Colecciones' },
     ...(usuario ? [{ to: '/perfil', texto: 'Perfil' }] : []),
     { to: '/ayuda', texto: 'Ayuda' },
