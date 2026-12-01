@@ -13,6 +13,7 @@ export interface Puzzle {
   solucion: string;
   rating: number;
   temas: Tema[];
+  orden?: number;
 }
 
 export interface Coleccion {

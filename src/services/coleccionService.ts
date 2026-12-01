@@ -96,7 +96,7 @@ export async function leerColeccion(id: number): Promise<Coleccion> {
 export async function leerPuzzles(id: number): Promise<Puzzle[]> {
   if (locales.esLocal(id)) return locales.leerPuzzles(id);
   const lista = await peticion<PuzzleDeColeccionApi[]>(`/colecciones/${id}/puzzles`);
-  return lista.map(({ puzzle }) => puzzle);
+  return lista.map(({ puzzle, orden }) => ({ ...puzzle, orden }));
 }
 
 export async function misColecciones(pagina = 0, tamano = 12): Promise<Pagina<Coleccion>> {
@@ -118,6 +118,10 @@ export async function borrarColeccion(id: number): Promise<void> {
 
 export function anadirPuzzle(coleccionId: number, puzzleId: number): Promise<void> {
   return peticion<void>(`/colecciones/${coleccionId}/puzzles`, { metodo: 'POST', cuerpo: { puzzleId } });
+}
+
+export function cambiarOrden(coleccionId: number, puzzleId: number, orden: number): Promise<void> {
+  return peticion<void>(`/colecciones/${coleccionId}/puzzles/${puzzleId}`, { metodo: 'PUT', cuerpo: { orden } });
 }
 
 export function quitarPuzzle(coleccionId: number, puzzleId: number): Promise<void> {
