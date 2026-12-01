@@ -16,7 +16,7 @@ import { DIFICULTADES, dificultadDeRating } from '@/data/dificultades';
 import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useTemas } from '@/hooks/useTemas';
-import { borrarColeccion, leerColeccion, leerPuzzles, quitarPuzzle } from '@/services/coleccionService';
+import { borrarColeccion, cambiarOrden, leerColeccion, leerPuzzles, quitarPuzzle } from '@/services/coleccionService';
 import type { Coleccion, Puzzle } from '@/types';
 import { textoTurno, turnoDe } from '@/utils/turno';
 import { progresoColeccion, resueltosEn } from '@/utils/progreso';
@@ -76,6 +76,7 @@ function Detalle({ coleccion: inicial, puzzles: iniciales }: { coleccion: Colecc
   const [dialogo, setDialogo] = useState<Dialogo>(null);
   const [borrando, setBorrando] = useState(false);
   const [quitando, setQuitando] = useState<Puzzle | null>(null);
+  const [moviendo, setMoviendo] = useState(false);
 
   const esMia = coleccion.local || (!coleccion.oficial && Boolean(usuario) && usuario?.nombreUsuario === coleccion.autorNombre);
   const editable = esMia && !coleccion.local;
@@ -116,6 +117,28 @@ function Detalle({ coleccion: inicial, puzzles: iniciales }: { coleccion: Colecc
       mostrar(e instanceof Error ? e.message : 'No se ha podido quitar el puzzle.', 'error');
     } finally {
       setQuitando(null);
+    }
+  }
+
+  async function mover(indice: number, destino: number) {
+    const puzzle = puzzles[indice];
+    const otro = puzzles[destino];
+    const ordenPuzzle = otro.orden ?? destino + 1;
+    const ordenOtro = puzzle.orden ?? indice + 1;
+    setMoviendo(true);
+    try {
+      await cambiarOrden(coleccion.id, puzzle.id, ordenPuzzle);
+      await cambiarOrden(coleccion.id, otro.id, ordenOtro);
+      setPuzzles((lista) => {
+        const nueva = [...lista];
+        nueva[destino] = { ...puzzle, orden: ordenPuzzle };
+        nueva[indice] = { ...otro, orden: ordenOtro };
+        return nueva;
+      });
+    } catch (e) {
+      mostrar(e instanceof Error ? e.message : 'No se ha podido cambiar el orden.', 'error');
+    } finally {
+      setMoviendo(false);
     }
   }
 
@@ -239,6 +262,28 @@ function Detalle({ coleccion: inicial, puzzles: iniciales }: { coleccion: Colecc
                   <span className={styles.jugar} aria-hidden="true">
                     <Icon name="play" size={18} /> Jugar
                   </span>
+                  {editable && (
+                    <div className={styles.mover}>
+                      <button
+                        type="button"
+                        className={styles.flecha}
+                        onClick={() => mover(indice, indice - 1)}
+                        disabled={moviendo || indice === 0}
+                        aria-label={`Subir el puzzle ${numero}`}
+                      >
+                        <Icon name="arriba" size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.flecha}
+                        onClick={() => mover(indice, indice + 1)}
+                        disabled={moviendo || indice === puzzles.length - 1}
+                        aria-label={`Bajar el puzzle ${numero}`}
+                      >
+                        <Icon name="abajo" size={18} />
+                      </button>
+                    </div>
+                  )}
                   {editable && (
                     <button type="button" className={styles.quitar} onClick={() => setQuitando(puzzle)} aria-label={`Quitar el puzzle ${numero}`}>
                       <Icon name="close" size={20} />
