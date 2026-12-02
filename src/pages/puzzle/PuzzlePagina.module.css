@@ -124,6 +124,20 @@
   .barra {
     display: none;
   }
+
+  .pagina:has(.gestion) {
+    --barra: var(--tap-size);
+    gap: var(--space-2);
+  }
+
+  .barra:has(.gestion) {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .barra:has(.gestion) > :not(.gestion) {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) and (max-height: 600px) {
@@ -135,6 +149,10 @@
 @media (max-width: 760px) and (orientation: landscape) and (max-height: 520px) {
   .pagina {
     --lado: clamp(180px, var(--alto-libre), 100vw - 280px);
+  }
+
+  .pagina:has(.gestion) {
+    --lado: clamp(160px, var(--alto-libre) - var(--barra) - var(--space-2), 100vw - 280px);
   }
 
   .distribucion {

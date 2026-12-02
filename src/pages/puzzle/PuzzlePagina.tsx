@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
 import { StateMessage } from '@/components/ui/StateMessage';
 import { useAjustes } from '@/context/AjustesContext';
+import { useAuth } from '@/context/AuthContext';
 import { useAtajos } from '@/hooks/useAtajos';
 import { useDatos } from '@/hooks/useDatos';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -16,6 +17,7 @@ import type { Coleccion, Puzzle } from '@/types';
 import { describirJugada, turnoDe } from '@/utils/ajedrez';
 import { decir, reproducir, sonidoDeJugada, vibrar } from '@/utils/sonidos';
 import { guardarUltimo, marcarResuelto } from '@/utils/progreso';
+import { GestionPuzzle } from './componentes/GestionPuzzle';
 import { InfoTurno } from './componentes/InfoTurno';
 import { JugadaEscrita } from './componentes/JugadaEscrita';
 import { PanelPuzzle } from './componentes/PanelPuzzle';
@@ -64,12 +66,14 @@ export function PuzzlePagina() {
     );
   }
 
-  return <Partida key={`${coleccionId}-${numero}`} coleccion={datos[0]} puzzles={datos[1]} numero={numero} />;
+  return <Partida key={`${coleccionId}-${numero}`} coleccion={datos[0]} puzzles={datos[1]} numero={numero} alCambiar={recargar} />;
 }
 
-function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles: Puzzle[]; numero: number }) {
+function Partida({ coleccion, puzzles, numero, alCambiar }: { coleccion: Coleccion; puzzles: Puzzle[]; numero: number; alCambiar(): void }) {
   const puzzle = puzzles[numero - 1];
   const { ajustes } = useAjustes();
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === 'ADMIN' && !coleccion.local;
   const [anuncio, setAnuncio] = useState('');
   const navigate = useNavigate();
   const total = puzzles.length;
@@ -129,6 +133,11 @@ function Partida({ coleccion, puzzles, numero }: { coleccion: Coleccion; puzzles
         <div className={styles.progreso}>
           <BarraProgreso valor={Math.round((numero / total) * 100)} etiqueta="Posición en la colección" />
         </div>
+        {esAdmin && (
+          <div className={styles.gestion}>
+            <GestionPuzzle coleccion={coleccion} puzzle={puzzle} numero={numero} alCambiar={alCambiar} />
+          </div>
+        )}
       </div>
 
       <div className={styles.distribucion}>
