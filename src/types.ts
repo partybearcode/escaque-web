@@ -12,6 +12,7 @@ export interface Puzzle {
   fen: string;
   solucion: string;
   rating: number;
+  fuente?: string | null;
   temas: Tema[];
 }
 

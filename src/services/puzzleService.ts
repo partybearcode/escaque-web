@@ -29,3 +29,11 @@ export async function buscarPuzzles({ tema, ratingMin, ratingMax }: FiltrosPuzzl
   const parametros = new URLSearchParams({ tema, ratingMin: String(ratingMin), ratingMax: String(ratingMax), page: String(pagina), size: String(tamano) });
   return aPagina(await peticion<PaginaPuzzlesApi>(`/puzzles?${parametros}`), (puzzle) => puzzle);
 }
+
+export function editarPuzzle(id: number, datos: { rating: number; fuente: string }): Promise<Puzzle> {
+  return peticion<Puzzle>(`/puzzles/${id}`, { metodo: 'PUT', cuerpo: datos });
+}
+
+export function borrarPuzzle(id: number): Promise<void> {
+  return peticion<void>(`/puzzles/${id}`, { metodo: 'DELETE' });
+}
