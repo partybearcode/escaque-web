@@ -18,6 +18,7 @@ const PANTALLAS: Record<string, Pantalla> = {
   '/mis-colecciones/nueva': { titulo: 'Nueva colección', volver: '/mis-colecciones', accion: 'ayuda' },
   '/mis-colecciones/importar': { titulo: 'Importar PGN', volver: '/mis-colecciones', accion: 'ayuda' },
   '/admin': { titulo: 'Importar puzzles', volver: '/perfil', accion: 'ayuda' },
+  '/admin/logros': { titulo: 'Logros', volver: '/perfil', accion: 'ayuda' },
   '/ayuda': { titulo: 'Ayuda', volver: '/inicio' },
   '/ajustes': { titulo: 'Ajustes', volver: '/inicio', accion: 'ayuda' },
   '/login': { titulo: 'Iniciar sesión', volver: '/inicio', accion: 'ayuda' },

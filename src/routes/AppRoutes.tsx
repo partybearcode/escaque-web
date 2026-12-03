@@ -13,6 +13,7 @@ const Bienvenida = paginas.Bienvenida.componente;
 const ColeccionDetalle = paginas.ColeccionDetalle.componente;
 const EditarColeccion = paginas.EditarColeccion.componente;
 const Explorar = paginas.Explorar.componente;
+const GestionLogros = paginas.GestionLogros.componente;
 const Inicio = paginas.Inicio.componente;
 const Jugar = paginas.Jugar.componente;
 const Login = paginas.Login.componente;
@@ -55,6 +56,7 @@ export function AppRoutes() {
         </Route>
         <Route element={<RutaAdmin />}>
           <Route path="admin" element={<Admin />} />
+          <Route path="admin/logros" element={<GestionLogros />} />
         </Route>
         <Route path="*" element={<NoEncontrada />} />
       </Route>
