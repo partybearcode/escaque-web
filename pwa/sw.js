@@ -65,6 +65,10 @@ self.addEventListener('fetch', (evento) => {
   }
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname.startsWith('/manual/')) {
+    evento.respondWith(primeroLaRed(request));
+    return;
+  }
   if (request.mode === 'navigate') {
     evento.respondWith(abrirPagina(request));
     return;
