@@ -111,7 +111,7 @@ function cargaInicialRapida(): Plugin {
   };
 }
 
-const NO_PRECARGAR = /^(motores\/|capturas\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
+const NO_PRECARGAR = /^(motores\/|capturas\/|manual\/|assets\/(ort|maia)|.*\.(wasm|onnx|woff)$)/;
 const CARPETA_PUBLICA = fileURLToPath(new URL('./public', import.meta.url));
 
 function serviceWorker(): Plugin {
