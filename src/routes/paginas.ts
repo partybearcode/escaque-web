@@ -76,6 +76,10 @@ export const paginas = {
     () => import('@/pages/admin/Admin'),
     (m) => m.Admin,
   ),
+  GestionLogros: pagina(
+    () => import('@/pages/admin/GestionLogros'),
+    (m) => m.GestionLogros,
+  ),
   NoEncontrada: pagina(
     () => import('@/pages/no-encontrada/NoEncontrada'),
     (m) => m.NoEncontrada,

@@ -241,6 +241,23 @@
   .jugar {
     display: none;
   }
+
+  .fila:has(.mover) {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+    row-gap: 0;
+  }
+
+  .mover {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .fila:has(.mover) .quitar {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
 }
 
 .cargando {
@@ -285,6 +302,35 @@
   font-size: 0.9rem;
   font-weight: 400;
   color: var(--color-text-muted);
+}
+
+.mover {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.flecha {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: var(--tap-size);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.flecha:hover:not(:disabled) {
+  background: var(--color-surface-high);
+  color: var(--color-text);
+}
+
+.flecha:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .quitar {

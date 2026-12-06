@@ -59,15 +59,20 @@ export function Perfil() {
         <div>
           <h2 id="titulo-cuenta">Cuenta</h2>
           <p className={styles.texto}>
-            {usuario.rol === 'ADMIN' && 'Como administrador puedes importar PGN al servidor. '}
+            {usuario.rol === 'ADMIN' && 'Como administrador puedes importar PGN al servidor y gestionar los logros. '}
             Cerrar sesión borra la sesión guardada en este navegador. Eliminar la cuenta borra tus datos del servidor y no se puede deshacer.
           </p>
         </div>
         <div className={styles.acciones}>
           {usuario.rol === 'ADMIN' && (
-            <ButtonLink to="/admin" variant="secundario" icon="settings">
-              Administración
-            </ButtonLink>
+            <>
+              <ButtonLink to="/admin" variant="secundario" icon="settings">
+                Administración
+              </ButtonLink>
+              <ButtonLink to="/admin/logros" variant="secundario" icon="trophy">
+                Logros
+              </ButtonLink>
+            </>
           )}
           <BotonCerrarSesion />
           <Button variant="peligro" icon="trash" onClick={() => setDialogo('borrar')}>

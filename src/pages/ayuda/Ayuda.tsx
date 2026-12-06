@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { JUEGOS_PIEZAS } from '@/components/board/juegosPiezas';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { FormularioContacto } from './FormularioContacto';
@@ -104,6 +105,10 @@ export function Ayuda() {
               Escaque es un entrenador de táctica de ajedrez. Un puzzle es una posición de una partida en la que existe una jugada ganadora: tu objetivo es
               encontrarla. Los puzzles se agrupan en colecciones por tema y dificultad.
             </p>
+            <p>El manual de usuario explica paso a paso cada pantalla, con capturas, un buscador y un índice de palabras clave.</p>
+            <ButtonLink to="/manual/index.html" reloadDocument variant="secundario" icon="help">
+              Abrir el manual de usuario
+            </ButtonLink>
           </section>
 
           <section id="primeros-pasos" className={styles.seccion}>
@@ -137,7 +142,7 @@ export function Ayuda() {
                 tema y dificultad, o quítalos con la papelera. Las públicas aparecen en Explorar para todos.
               </li>
               <li>
-                <strong>Solo en este navegador.</strong> Pulsa Importar PGN y elige un fichero de hasta 10 MB. Cada partida con posición FEN y jugadas se
+                <strong>Solo en este navegador.</strong> Pulsa Importar PGN y elige un fichero de hasta 20 MB. Cada partida con posición FEN y jugadas se
                 convierte en un puzzle. Se guarda en este navegador, sin subirlo, y aparece con la etiqueta Solo en este navegador.
               </li>
             </ul>
